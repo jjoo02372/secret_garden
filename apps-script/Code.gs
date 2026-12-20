@@ -1,7 +1,10 @@
 /**
  * 비밀의 식물원 — 응답 받기 + 교사용 대시보드 자료 주기 (구글 Apps Script)
- * 쓰는 법: 응답을 모을 구글 시트 → 확장 프로그램 → Apps Script → 이 코드 전체 붙여 넣기 → 저장
- *          → 배포 → 새 배포 → 유형 '웹 앱' → 실행: 나, 액세스: 모든 사용자 → 배포 → 웹 앱 주소 복사
+ * 쓰는 법: Apps Script 프로젝트에 이 코드 전체 붙여 넣기 → 저장
+ *          → 위쪽 함수 목록에서 setup 을 골라 ▶ 실행 (처음 한 번, 권한 허용) → 실행 로그에 나온 시트 주소 확인
+ *          → 배포 (처음: 새 배포 → 웹 앱 / 이미 배포했으면: 배포 관리 → 연필 → 버전 '새 버전' → 배포)
+ * 시트 안에서 만든 Apps Script든, 따로 만든 Apps Script든 모두 된다.
+ * 따로 만든 경우 '비밀의 식물원 응답' 시트를 구글 드라이브에 저절로 만들어 거기에 모은다.
  * 아래 PASSWORD 를 대시보드에서 쓸 비밀번호로 바꿔 주세요.
  */
 const PASSWORD = '여기에-대시보드-비밀번호';
@@ -14,8 +17,28 @@ const SHEETS = {
   logs:     ['receivedAt', 'sid', 'student', 'from', 'count', 'events'],
 };
 
+// 응답을 모을 시트: 시트에 붙은 스크립트면 그 시트, 아니면 저절로 만든 '비밀의 식물원 응답' 시트
+function book_() {
+  const bound = SpreadsheetApp.getActiveSpreadsheet();
+  if (bound) return bound;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SHEET_ID');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  const ss = SpreadsheetApp.create('비밀의 식물원 응답');
+  props.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
+// 처음 한 번 ▶ 실행: 시트를 만들고(또는 찾고) 주소를 실행 로그에 보여 준다
+function setup() {
+  const ss = book_();
+  Object.keys(SHEETS).forEach(sheet_);
+  const first = ss.getSheetByName('시트1') || ss.getSheetByName('Sheet1');
+  if (first && ss.getSheets().length > 1 && first.getLastRow() === 0) ss.deleteSheet(first);
+  Logger.log('응답이 모이는 시트: ' + ss.getUrl());
+}
+
 function sheet_(name) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = book_();
   let sh = ss.getSheetByName(name);
   if (!sh) { sh = ss.insertSheet(name); sh.appendRow(SHEETS[name]); sh.setFrozenRows(1); }
   return sh;
@@ -55,10 +78,10 @@ function doGet(e) {
   const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
   if (!e.parameter.pw || e.parameter.pw !== PASSWORD) return out({ error: 'password' });
   const read = name => {
-    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name); if (!sh || sh.getLastRow() < 2) return [];
+    const sh = book_().getSheetByName(name); if (!sh || sh.getLastRow() < 2) return [];
     const v = sh.getDataRange().getValues(), head = v.shift();
     return v.map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
   };
   const items = read('items').map(r => { delete r.raw; return r; });
-  return out({ sessions: read('sessions'), items, at: new Date().toISOString() });
+  return out({ sessions: read('sessions'), items, at: new Date().toISOString(), sheetUrl: book_().getUrl() });
 }

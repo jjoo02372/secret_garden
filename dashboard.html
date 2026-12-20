@@ -50,7 +50,7 @@ td.wrapc{white-space:normal;min-width:220px;max-width:380px}
 <body>
 <header>
   <div><h1>비밀의 식물원 · 교사용 대시보드</h1><small id="sub">학생 응답은 구글 시트에 모여요</small></div>
-  <div id="tools" hidden><button class="ghost" id="refresh">새로 고침</button> <label class="jua" style="font-size:14px"><input type="checkbox" id="auto" checked> 30초마다 자동</label></div>
+  <div id="tools" hidden><a id="sheetLink" class="jua" target="_blank" rel="noopener" hidden style="color:#fff;margin-right:10px">📄 구글 시트 열기</a><button class="ghost" id="refresh">새로 고침</button> <label class="jua" style="font-size:14px"><input type="checkbox" id="auto" checked> 30초마다 자동</label></div>
 </header>
 <main>
   <section class="login" id="login">
@@ -92,6 +92,7 @@ async function load() {
     DATA = d; sessionStorage.setItem('garden-pw', pw);
     $('login').hidden = true; $('app').hidden = false; $('tools').hidden = false;
     $('sub').textContent = `마지막으로 불러온 시각 ${new Date(d.at).toLocaleTimeString('ko-KR')}`;
+    if (d.sheetUrl && /^https:\/\/docs\.google\.com\//.test(d.sheetUrl)) { $('sheetLink').href = d.sheetUrl; $('sheetLink').hidden = false; }
     render();
   } catch (e) { $('err').textContent = '불러오지 못했어요. 인터넷과 웹 앱 주소를 확인해 주세요.'; if (!DATA) showLogin(); }
 }
