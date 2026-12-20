@@ -393,7 +393,7 @@ const edgeArrow = $('edgeArrow');
 const keys = {};
 let joyVec = { x:0, z:0 }, joyId = null, joyStart = null;
 addEventListener('keydown', e => {
-  if (!S.started || e.target.tagName === 'INPUT') return;
+  if (!S.started || e.target.tagName === 'INPUT' || !document.getElementById('restartPop')?.classList.contains('hidden')) return;
   keys[e.code] = true;
   if ((e.code === 'Space' || e.code === 'Enter') && !panelOpen() && !G.flow?.busy()) { e.preventDefault(); onAction(); }
   if (e.code === 'KeyN' && !dlgOpen()) togglePanel();
@@ -548,7 +548,7 @@ G.finale = (done, instant) => {
     const used = {};
     for (const p of MY_PLANTS) {
       const spot = S.answers[p.item]?.choice || p.dflt, base = SPOT_AT[spot] || SPOT_AT[p.dflt], n = used[spot] = (used[spot] || 0) + 1;
-      const x = base[0] + (n - 1) * 1.5, z = base[1];
+      const x = base[0] + (n - 1) * 2.4, z = base[1] + (n - 1) * 1.2;   // 같은 자리를 고르면 옆으로 비켜 심기
       const g = myPlant(p); g.position.set(x, 0, z); g.scale.setScalar(instant ? 1 : .01); add(g); block(x, z, .7);
       const say = `${SPOT_KO[spot]}에서 자라고 있는 ${p.name}이에요. 미션 3에서 내가 정한 자리예요.`;
       const it = { id:'my_' + p.item, kind:'thing', name:`🌱 ${p.name}`, x, z, r:2.2, label:`${p.name} 살펴보기`, room:'garden', say, obj:g };
@@ -574,6 +574,30 @@ const panelOpen = () => !$('panel').classList.contains('hidden');
 function togglePanel() { G.note && G.note.toggle(); }
 function closePanel() { G.note && G.note.close(); }
 $('noteBtn').addEventListener('click', togglePanel);
+
+/* 처음부터 다시 하기: 확인 창을 띄우고, 지금까지 기록은 보내고(net.js)·이 기기에 모아 둔 뒤 새로 시작 */
+{
+  const rb = document.createElement('button'); rb.className = 'tbtn'; rb.id = 'restartBtn'; rb.setAttribute('aria-label', '처음부터 다시 하기');
+  rb.innerHTML = '<span style="font-size:19px">↺</span><span class="jua">처음부터</span>';
+  $('tools').prepend(rb);
+  const pop = document.createElement('div'); pop.id = 'restartPop'; pop.className = 'hidden'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true');
+  pop.innerHTML = '<div class="popc"><h2 class="jua">처음부터 다시 할까요?</h2><p>지금까지 한 것은 저장되고, 시작 화면으로 돌아가요.</p><div class="row"><button class="tb ghost" data-k="no">계속하기</button><button class="tb" data-k="yes">처음부터 다시 하기</button></div></div>';
+  document.body.appendChild(pop);
+  const open = () => { if (!S.started) return; pop.classList.remove('hidden'); pop.querySelector('[data-k=no]').focus(); log('restart_ask'); };
+  rb.addEventListener('click', open);
+  $('endRestart')?.addEventListener('click', open);
+  pop.addEventListener('click', e => {
+    const k = e.target.closest('button')?.dataset.k;
+    if (e.target === pop || k === 'no') { pop.classList.add('hidden'); log('restart_cancel'); return; }
+    if (k === 'yes') {
+      log('restart', { step:S.step });
+      try { G.exporter?.archiveCurrent(); } catch (err) {}
+      G.onRestart?.();
+      try { window.claude?.hot?.snapshot?.(() => ({})); } catch (err) {}
+      setTimeout(() => location.reload(), 700);   // 보낼 기록이 나갈 시간을 조금 줌 (못 보낸 것은 기기에 남아 다음에 보냄)
+    }
+  });
+}
 
 /* ---------- 근처 물건·인물 찾기와 행동 ---------- */
 let near = null;

@@ -55,6 +55,7 @@ if (URL) {
   // 시작했을 때 한 번 (대시보드에 '진행 중'으로 보이게)
   const t = setInterval(() => { if (S().started && S().sid) { clearInterval(t); push(session()); } }, 1000);
   addEventListener('online', flush); setTimeout(flush, 3000);
+  G.onRestart = () => { push(session({ restarted:true })); logChunk(); };
   G.net = { flush, pending: () => loadQ().length };
 }
 }
