@@ -29,17 +29,18 @@ if (URL) {
       startedAt:s.log[0]?.at, updatedAt:new Date().toISOString(), answered:ids.filter(i => A[i]).length,
       autoTotal:auto, needsRating:ids.filter(i => A[i] && A[i].auto == null).length,
       aiRequests:sum('aiRequests'), aiAdopt:sum('aiAdopt'), verifies:sum('verifies'), infoViews:sum('infoViews'), choiceChanges:sum('choiceChanges'),
-      totalSec: Math.round((s.log[s.log.length - 1]?.t || 0) / 1000), screen:`${innerWidth}x${innerHeight}`, ...extra };
+      totalSec: Math.round((s.log[s.log.length - 1]?.t || 0) / 1000), screen:`${innerWidth}x${innerHeight}`,
+      scores:Object.fromEntries(ids.filter(i => A[i]).map(i => [i, A[i].auto ?? ''])), needs:Object.fromEntries(ids.filter(i => A[i] && A[i].auto == null).map(i => [i, true])), ...extra };
   }
   let sentLog = 0;
   function logChunk() {
     const s = S(), from = Math.max(sentLog, s.logSent || 0), part = s.log.slice(from);
     if (!part.length) return; s.logSent = sentLog = s.log.length;
-    push({ kind:'log', sid:s.sid, student:s.student || s.name, from, events:part });
+    push({ kind:'log', sid:s.sid, student:s.student || s.name, grade:s.grade, cls:s.cls, num:s.num, name:s.name, from, events:part });
   }
   function item(id) {
     const s = S(), a = s.answers[id]; if (!a) return; const m = META()[id] || {};
-    push({ kind:'item', sid:s.sid, student:s.student || s.name, item:id, ai:a.ai, content:m.bias || '', answer:G.researcher?.answerText(a) ?? a.answerText ?? '',
+    push({ kind:'item', sid:s.sid, student:s.student || s.name, grade:s.grade, cls:s.cls, num:s.num, name:s.name, item:id, ai:a.ai, content:m.bias || '', answer:G.researcher?.answerText(a) ?? a.answerText ?? '',
       reason:a.reason ?? '', auto:a.auto, needsRating:!!a.needsRating, rule:a.rule || '', ms:a.ms, firstActionMs:a.firstActionMs, actions:a.actions,
       aiRequests:a.aiRequests, aiAdopt:a.aiAdopt, verifies:a.verifies, infoViews:a.infoViews, choiceChanges:a.choiceChanges, noteOpens:a.noteOpens,
       idleMs:a.idleMs, hiddenCount:a.hiddenCount, at:a.at, raw:a });
