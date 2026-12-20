@@ -8,6 +8,8 @@
  * 아래 PASSWORD 를 대시보드에서 쓸 비밀번호로 바꿔 주세요.
  */
 const PASSWORD = '여기에-대시보드-비밀번호';
+// 응답을 모을 구글 시트의 ID (시트 주소 /d/ 와 /edit 사이). 비워 두면 시트에 붙은 스크립트면 그 시트, 아니면 새 시트를 만든다.
+const SHEET_ID = '';
 
 const SHEETS = {
   sessions: ['sid', 'student', 'grade', 'cls', 'num', 'name', 'game', 'step', 'finished', 'startedAt', 'updatedAt', 'answered', 'autoTotal', 'needsRating',
@@ -19,6 +21,7 @@ const SHEETS = {
 
 // 응답을 모을 시트: 시트에 붙은 스크립트면 그 시트, 아니면 저절로 만든 '비밀의 식물원 응답' 시트
 function book_() {
+  if (SHEET_ID) return SpreadsheetApp.openById(SHEET_ID);
   const bound = SpreadsheetApp.getActiveSpreadsheet();
   if (bound) return bound;
   const props = PropertiesService.getScriptProperties();
