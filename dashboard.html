@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비밀의 식물원 · 교사용 대시보드</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2b28;--mute:#5d6f69;--line:#d6e2dc;--bg:#f4f7f2;--card:#fff;--glow:#2fb59a;--warn:#c2410c}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Gowun Dodum",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
+h1,h2,.jua{font-family:Jua,sans-serif;font-weight:400}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;background:#1d4037;color:#fff}
+header h1{margin:0;font-size:24px}
+header small{color:#b9e3d6}
+main{padding:16px 20px;max-width:1400px;margin:0 auto}
+.login{max-width:380px;margin:60px auto;background:var(--card);border-radius:18px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.login input{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);margin:10px 0}
+button{font:inherit;min-height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--glow);color:#fff;cursor:pointer}
+button.ghost{background:#e6efe9;color:#1d4037}
+button:focus-visible,input:focus-visible{outline:3px solid #f2c230;outline-offset:2px}
+.err{color:var(--warn);min-height:1.2em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.tile{background:var(--card);border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
+.tile b{display:block;font-size:26px;font-family:Jua,sans-serif;font-weight:400}
+.tile span{color:var(--mute);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.bar input{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);min-width:200px}
+.wrap{overflow:auto;background:var(--card);border-radius:14px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:top}
+th{position:sticky;top:0;background:#eef4f0;font-weight:700;cursor:pointer}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.row:hover{background:#f6faf7;cursor:pointer}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px}
+.done{background:#d9f2e7;color:#135c44}.going{background:#fff1cc;color:#7a5a00}
+.ai-right{color:#135c44}.ai-wrong{color:#b42318}.ai-off{color:#667085}
+.sc{display:inline-block;min-width:22px;text-align:center;border-radius:6px;padding:0 4px}
+.s0{background:#fde2e2}.s1{background:#fff1cc}.s2{background:#d9f2e7}.sq{background:#e8e3f7}
+dialog{border:0;border-radius:18px;padding:0;width:min(1100px,96vw);max-height:90vh}
+dialog::backdrop{background:rgba(10,20,20,.45)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#1d4037;color:#fff;position:sticky;top:0}
+.db{padding:14px 18px;overflow:auto}
+td.wrapc{white-space:normal;min-width:220px;max-width:380px}
+.note{color:var(--mute);font-size:13px;margin:10px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>비밀의 식물원 · 교사용 대시보드</h1><small id="sub">학생 응답은 구글 시트에 모여요</small></div>
+  <div id="tools" hidden><button class="ghost" id="refresh">새로 고침</button> <label class="jua" style="font-size:14px"><input type="checkbox" id="auto" checked> 30초마다 자동</label></div>
+</header>
+<main>
+  <section class="login" id="login">
+    <h2 style="margin:0 0 4px">비밀번호</h2>
+    <p class="note" style="margin:0">구글 시트 Apps Script 코드에 적은 비밀번호를 넣어 주세요.</p>
+    <input id="pw" type="password" autocomplete="current-password" aria-label="대시보드 비밀번호">
+    <button id="go" style="width:100%">열기</button>
+    <p class="err" id="err" role="alert"></p>
+  </section>
+  <section id="app" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="bar">
+      <input id="q" type="search" placeholder="이름으로 찾기" aria-label="학생 찾기">
+      <span style="flex:1"></span>
+      <button class="ghost" id="csvS">학생별 CSV</button>
+      <button class="ghost" id="csvI">장면별 CSV</button>
+    </div>
+    <div class="wrap"><table id="tbl"></table></div>
+    <p class="note">학생 줄을 누르면 장면별 답과 까닭을 볼 수 있어요. 점수 칸의 <span class="sc sq">?</span>는 까닭을 보고 사람이 채점해야 하는 장면이에요. 사람 점수는 구글 시트 items 시트의 humanScore 칸에 적으면 여기에도 반영돼요. 전체 행동 기록은 시트의 logs 시트에 있어요.</p>
+  </section>
+</main>
+<dialog id="dlg"><div class="dh"><h2 id="dt" style="margin:0;font-size:20px"></h2><button class="ghost" id="dx">닫기</button></div><div class="db" id="dbody"></div></dialog>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const URL = ((window.GARDEN_CONFIG || {}).endpoint || '').trim();
+const SCENES = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','s12'];
+const AIK = { right:'맞음', wrong:'틀림', off:'꺼짐', none:'-' };
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+let DATA = null, pw = sessionStorage.getItem('garden-pw') || '', sortKey = 'student', sortDir = 1, timer = null;
+
+if (!URL) { $('err').textContent = 'config.js 에 Apps Script 웹 앱 주소(endpoint)가 아직 없어요.'; $('go').disabled = true; }
+async function load() {
+  $('err').textContent = '';
+  try {
+    const r = await fetch(`${URL}?pw=${encodeURIComponent(pw)}&t=${Date.now()}`);
+    const d = await r.json();
+    if (d.error) { $('err').textContent = '비밀번호가 맞지 않아요.'; showLogin(); return; }
+    DATA = d; sessionStorage.setItem('garden-pw', pw);
+    $('login').hidden = true; $('app').hidden = false; $('tools').hidden = false;
+    $('sub').textContent = `마지막으로 불러온 시각 ${new Date(d.at).toLocaleTimeString('ko-KR')}`;
+    render();
+  } catch (e) { $('err').textContent = '불러오지 못했어요. 인터넷과 웹 앱 주소를 확인해 주세요.'; if (!DATA) showLogin(); }
+}
+function showLogin() { $('login').hidden = false; $('app').hidden = true; $('tools').hidden = true; }
+$('go').addEventListener('click', () => { pw = $('pw').value; load(); });
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+$('refresh').addEventListener('click', load);
+const tick = () => { clearInterval(timer); if ($('auto').checked) timer = setInterval(load, 30000); };
+$('auto').addEventListener('change', tick); tick();
+$('q').addEventListener('input', () => render());
+
+const itemsOf = sid => DATA.items.filter(i => String(i.sid) === String(sid));
+const scoreOf = i => i.humanScore !== '' && i.humanScore != null ? +i.humanScore : (i.auto === '' || i.auto == null ? null : +i.auto);
+function rows() {
+  const q = $('q').value.trim(), dflt = sortKey === 'student';
+  return DATA.sessions.map(s => {
+    const its = itemsOf(s.sid), by = Object.fromEntries(its.map(i => [i.item, i]));
+    const scored = its.map(scoreOf), pending = scored.filter(v => v == null).length;
+    return { ...s, by, total: scored.reduce((t, v) => t + (v || 0), 0), pending, answered: its.length };
+  }).filter(r => !q || String(r.student).includes(q) || String(r.name).includes(q))
+    .sort((a, b) => { if (dflt) return (+a.grade - +b.grade) || (+a.cls - +b.cls) || (+a.num - +b.num) || String(a.name).localeCompare(String(b.name), 'ko'); const x = a[sortKey], y = b[sortKey]; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'ko', { numeric:true })) * sortDir; });
+}
+const COLS = [['grade','학년'],['cls','반'],['num','번호'],['name','이름'],['state','상태'],['answered','답한 장면'],['total','점수 합'],['pending','사람 채점'],['aiRequests','AI 묻기'],['aiAdopt','AI 제안 채택'],['verifies','검증'],['infoViews','자료 보기'],['choiceChanges','판단 바꿈'],['totalSec','걸린 시간'],['updatedAt','마지막 기록']];
+function render() {
+  const R = rows(), all = DATA.sessions;
+  const fin = all.filter(s => s.finished === true || s.finished === 'TRUE').length;
+  $('tiles').innerHTML = [[all.length, '접속한 학생'], [fin, '끝까지 한 학생'], [all.length - fin, '진행 중'], [DATA.items.filter(i => scoreOf(i) == null).length, '사람 채점 남은 답']]
+    .map(([n, l]) => `<div class="tile"><b>${n}</b><span>${l}</span></div>`).join('');
+  const head = COLS.map(([k, l]) => `<th data-k="${k}" aria-sort="${sortKey === k ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'}">${l}${sortKey === k ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + SCENES.map(s => `<th>${s.toUpperCase()}</th>`).join('');
+  const body = R.map(r => {
+    const fin = r.finished === true || r.finished === 'TRUE';
+    const cells = { name: esc(r.name || r.student), state: `<span class="pill ${fin ? 'done' : 'going'}">${fin ? '끝냄' : '진행 중'}</span>`, totalSec: r.totalSec ? `${Math.floor(r.totalSec / 60)}분 ${r.totalSec % 60}초` : '', updatedAt: r.updatedAt ? new Date(r.updatedAt).toLocaleString('ko-KR', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '' };
+    return `<tr class="row" data-sid="${esc(r.sid)}">${COLS.map(([k]) => `<td class="${['answered','total','pending','aiRequests','aiAdopt','verifies','infoViews','choiceChanges'].includes(k) ? 'num' : ''}">${cells[k] ?? esc(r[k])}</td>`).join('')}${SCENES.map(s => { const i = r.by[s]; if (!i) return '<td></td>'; const v = scoreOf(i); return `<td><span class="sc ${v == null ? 'sq' : 's' + v}">${v == null ? '?' : v}</span></td>`; }).join('')}</tr>`;
+  }).join('');
+  $('tbl').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body || `<tr><td colspan="${COLS.length + 12}">아직 들어온 응답이 없어요.</td></tr>`}</tbody>`;
+}
+$('tbl').addEventListener('click', e => {
+  const th = e.target.closest('th[data-k]'); if (th) { const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : 1; sortKey = k; render(); return; }
+  const tr = e.target.closest('tr.row'); if (tr) detail(tr.dataset.sid);
+});
+function detail(sid) {
+  const s = DATA.sessions.find(x => String(x.sid) === sid), its = itemsOf(sid).sort((a, b) => SCENES.indexOf(a.item) - SCENES.indexOf(b.item));
+  $('dt').textContent = `${s.student} · 장면별 답`;
+  $('dbody').innerHTML = `<table><thead><tr><th>장면</th><th>AI</th><th>내용</th><th>답</th><th>까닭</th><th>점수</th><th>채점 기준</th><th>시간</th><th>AI 묻기</th><th>채택</th><th>검증</th><th>자료</th><th>판단 바꿈</th></tr></thead><tbody>${its.map(i => { const v = scoreOf(i); return `<tr><td>${esc(String(i.item).toUpperCase())}</td><td class="ai-${esc(i.ai)}">${AIK[i.ai] || esc(i.ai)}</td><td>${esc(i.content)}</td><td class="wrapc">${esc(i.answer)}</td><td class="wrapc">${esc(i.reason)}</td><td><span class="sc ${v == null ? 'sq' : 's' + v}">${v == null ? '?' : v}</span></td><td class="wrapc">${esc(i.rule)}</td><td class="num">${i.ms ? Math.round(i.ms / 1000) + '초' : ''}</td><td class="num">${esc(i.aiRequests)}</td><td class="num">${esc(i.aiAdopt)}</td><td class="num">${esc(i.verifies)}</td><td class="num">${esc(i.infoViews)}</td><td class="num">${esc(i.choiceChanges)}</td></tr>`; }).join('') || '<tr><td colspan="13">아직 답한 장면이 없어요.</td></tr>'}</tbody></table>`;
+  $('dlg').showModal();
+}
+$('dx').addEventListener('click', () => $('dlg').close());
+
+const csvCell = v => { const s = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function download(name, head, rows) {
+  const text = '\uFEFF' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL_.createObjectURL(new Blob([text], { type:'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+const URL_ = window.URL;
+$('csvS').addEventListener('click', () => {
+  const R = rows(); download(`식물원_학생별_${new Date().toISOString().slice(0, 10)}.csv`,
+    ['grade', 'class', 'num', 'name', 'sid', 'finished', 'answered', 'score_total', 'needs_rating', 'ai_requests', 'ai_adopt', 'verifies', 'info_views', 'choice_changes', 'total_sec', ...SCENES],
+    R.map(r => [r.grade, r.cls, r.num, r.name, r.sid, r.finished, r.answered, r.total, r.pending, r.aiRequests, r.aiAdopt, r.verifies, r.infoViews, r.choiceChanges, r.totalSec, ...SCENES.map(s => r.by[s] ? scoreOf(r.by[s]) ?? '?' : '')]));
+});
+$('csvI').addEventListener('click', () => {
+  const H = Object.keys(DATA.items[0] || { student:'' });
+  download(`식물원_장면별_${new Date().toISOString().slice(0, 10)}.csv`, H, DATA.items.map(i => H.map(k => i[k])));
+});
+if (pw && URL) load();
+</script>
+</body>
+</html>
