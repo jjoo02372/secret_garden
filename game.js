@@ -10,7 +10,7 @@ const VERSION = { blue:{best:'red', third:'yellow'}, red:{best:'yellow', third:'
 
 let S = { name:'', started:false, step:'meetTeacher', predict:null, met:{}, pos:{x:0,z:7}, room:'garden', t0:0, log:[], pages:[], page:'mission', cells:{}, data:{}, answers:{}, tasks:{} };
 const G = window.G = {};
-const VER = 'v1.2-todo (2026-12-21)';
+const VER = 'v1.3-ending (2026-12-21)';
 Object.defineProperty(G, 'S', { get: () => S });
 const now = () => S.t0 ? Math.round(performance.now() - S.t0 + (S.elapsedBefore||0)) : 0;
 // 모든 기록에 시간(t: 시작 후 ms), 실제 시각, 그때의 진행 단계와 열려 있던 문항을 붙인다
@@ -77,6 +77,7 @@ const ROOMS = {
   storage: { name:'흙 창고',    ox:140, hw:7,  hd:6 },
   lab:     { name:'실험실',     ox:210, hw:9,  hd:7 },
   hall:    { name:'발표회장',   ox:280, hw:9,  hd:7 },
+  outside: { name:'바깥 정원',   ox:-90, hw:16, hd:11 },
 };
 const roomOf = x => Object.keys(ROOMS).find(k => Math.abs(x - ROOMS[k].ox) < 35) || 'garden';
 const portals = [];
@@ -589,23 +590,61 @@ function myPlant(p) {
   return g;
 }
 let finaleBuilt = false;
+/* 엔딩용 바깥 정원: 온실 밖 하늘 아래 큰 정원 (마지막에만 감) */
+const OX = ROOMS.outside.ox;
+function buildOutside() {
+  const R = ROOMS.outside, gw = R.hw * 2 + 30, gd = R.hd * 2 + 24;
+  add(mesh(new THREE.PlaneGeometry(gw, gd).rotateX(-Math.PI/2), M(0x7cc96a), OX, -0.01, 0, false));
+  for (let k = 0; k < 140; k++) { const x = OX + (Math.random() - .5) * gw, z = (Math.random() - .5) * gd; add(mesh(new THREE.ConeGeometry(.08, .35, 3), M(0x5fae55), x, .17, z, false)); }
+  // 흙길 (+자)
+  add(mesh(new THREE.PlaneGeometry(3, R.hd * 2).rotateX(-Math.PI/2), M(0xe3c79a), OX, .005, 0, false));
+  add(mesh(new THREE.PlaneGeometry(R.hw * 2, 2.4).rotateX(-Math.PI/2), M(0xe3c79a), OX, .006, 1.4, false));
+  // 하얀 울타리
+  const fence = (x1, z1, x2, z2) => { const len = Math.hypot(x2 - x1, z2 - z1), n = Math.ceil(len / 1.2);
+    for (let i = 0; i <= n; i++) { const t = i / n; add(mesh(new THREE.BoxGeometry(.18, 1, .18), M(0xfaf6ee), x1 + (x2 - x1) * t, .5, z1 + (z2 - z1) * t)); }
+    const rail = mesh(new THREE.BoxGeometry(len, .1, .08), M(0xfaf6ee), (x1 + x2) / 2, .75, (z1 + z2) / 2); rail.rotation.y = -Math.atan2(z2 - z1, x2 - x1); add(rail);
+    const rail2 = rail.clone(); rail2.position.y = .4; add(rail2); };
+  const L = OX - R.hw, Rr = OX + R.hw;
+  fence(L, -R.hd, Rr, -R.hd); fence(L, -R.hd, L, R.hd); fence(Rr, -R.hd, Rr, R.hd); fence(L, R.hd, OX - 2, R.hd); fence(OX + 2, R.hd, Rr, R.hd);
+  // 정원 문 아치
+  for (const s of [-1.9, 1.9]) add(mesh(new THREE.BoxGeometry(.3, 3.2, .3), M(0xfaf6ee), OX + s, 1.6, R.hd));
+  const arch = mesh(new THREE.TorusGeometry(1.9, .14, 8, 24, Math.PI), M(0xfaf6ee), OX, 3.2, R.hd); add(arch);
+  for (let k = 0; k < 10; k++) { const a = k / 9 * Math.PI; add(mesh(new THREE.SphereGeometry(.22, 6, 4), M([0xff8fb8, 0xffd36b, 0xffffff][k % 3]), OX + Math.cos(a) * 1.9, 3.2 + Math.sin(a) * 1.9, R.hd + .1, false)); }
+  // 둥근 나무
+  const tree = (x, z, s = 1) => { add(mesh(new THREE.CylinderGeometry(.22 * s, .3 * s, 1.6 * s, 7), M(0x8a5d3b), x, .8 * s, z)); add(mesh(new THREE.IcosahedronGeometry(1.3 * s, 1), M(0x4caf6a), x, 2.3 * s, z)); add(mesh(new THREE.IcosahedronGeometry(.9 * s, 1), M(0x6cc47a), x + .5 * s, 2.9 * s, z + .3 * s)); block(x, z, .5 * s); };
+  [[-14, -9], [-9, -9.6], [9, -9.4], [14, -8.6], [-14.6, 2], [14.6, 3], [-14, 9], [14, 9.2]].forEach(([x, z], k) => tree(OX + x, z, k % 2 ? 1.1 : 1.3));
+  // 무지개 꽃밭
+  const cols = [0xff6f91, 0xffb347, 0xffe66b, 0x8ee67a, 0x6fc3ff, 0xb68cff];
+  for (const [bx, bz] of [[-10, -5.5], [10, -5.5], [-10, 6.5], [10, 6.5]]) {
+    add(mesh(new THREE.CylinderGeometry(2.4, 2.6, .35, 20), M(0x8a5d3b), OX + bx, .17, bz)); block(OX + bx, bz, 2.5);
+    for (let k = 0; k < 16; k++) { const a = k * 2.4, r = .4 + (k % 4) * .5; const f = new THREE.Group(); f.position.set(OX + bx + Math.cos(a) * r, .35, bz + Math.sin(a) * r);
+      add(mesh(new THREE.CylinderGeometry(.03, .03, .5, 4), M(0x3f8f6b), 0, .25, 0), f); const h = new THREE.Mesh(new THREE.SphereGeometry(.17, 6, 5), new THREE.MeshBasicMaterial({ color:cols[k % 6] })); h.position.y = .55; f.add(h); add(f); }
+  }
+  // 분수
+  add(mesh(new THREE.CylinderGeometry(1.7, 1.9, .5, 24), M(0xd9d4c7), OX, .25, -3)); add(mesh(new THREE.CylinderGeometry(1.45, 1.45, .06, 24), new THREE.MeshLambertMaterial({ color:0x6fc3ff }), OX, .5, -3, false));
+  add(mesh(new THREE.CylinderGeometry(.18, .25, 1.4, 10), M(0xd9d4c7), OX, 1, -3)); add(mesh(new THREE.SphereGeometry(.4, 10, 6), new THREE.MeshLambertMaterial({ color:0xaee3ff, transparent:true, opacity:.8 }), OX, 1.85, -3)); block(OX, -3, 2);
+  sign('🎉 비밀의 식물원', OX - 4.2, -6.4, 0, 2.6, '#c0392b');
+  // 풍선
+  for (let k = 0; k < 9; k++) { const x = OX + (k - 4) * 3.2, z = -10.2 + (k % 2) * .6; add(mesh(new THREE.SphereGeometry(.45, 10, 8), M(cols[k % 6]), x, 3.4 + (k % 3) * .4, z, false)); add(mesh(new THREE.CylinderGeometry(.01, .01, 2.6, 3), M(0xffffff), x, 1.8 + (k % 3) * .4, z, false)); }
+}
 G.finale = (done, instant) => {
   const build = () => {
     if (finaleBuilt) return; finaleBuilt = true;
-    S.room = 'garden'; player.position.set(0, 0, 5.2); player.rotation.y = Math.PI; robot.position.set(1.4, 0, 6.2);
+    buildOutside();
+    S.room = 'outside'; player.position.set(OX, 0, 8.6); player.rotation.y = Math.PI; robot.position.set(OX + 1.4, 0, 9.2);
     // 원장님과 방문객들도 정원으로
-    const move = (obj, x, z, face) => { obj.position.set(x, 0, z); obj.rotation.y = face; block(x, z, .7); const it = interactables.find(i => i.obj === obj); if (it) { it.x = x; it.z = z; it.room = 'garden'; } };
-    move(NPCS.teacher.obj, -1.8, 3.4, .3); NPCS.teacher.pos = [-1.8, 3.4]; NPCS.teacher.face = .3;
-    move(NPCS.visitor.obj, 6.2, 1.8, -1.2); NPCS.visitor.pos = [6.2, 1.8]; NPCS.visitor.face = -1.2;
+    const move = (obj, x, z, face) => { x += OX; obj.position.set(x, 0, z); obj.rotation.y = face; block(x, z, .7); const it = interactables.find(i => i.obj === obj); if (it) { it.x = x; it.z = z; it.room = 'outside'; } };
+    move(NPCS.teacher.obj, -1.8, 3.4, .3); NPCS.teacher.pos = [OX - 1.8, 3.4]; NPCS.teacher.face = .3;
+    move(NPCS.visitor.obj, 6.2, 1.8, -1.2); NPCS.visitor.pos = [OX + 6.2, 1.8]; NPCS.visitor.face = -1.2;
     EXTRAS.forEach((n, k) => { const o = interactables.find(i => i.id === 'extra' + k).obj; move(o, [-3.6, 8.6][k], [0.6, 2.4][k], [.8, -1.6][k]); });
     // 내가 자리를 정한 식물
     const used = {};
     for (const p of MY_PLANTS) {
       const spot = S.answers[p.item]?.choice || p.dflt, base = SPOT_AT[spot] || SPOT_AT[p.dflt], n = used[spot] = (used[spot] || 0) + 1;
-      const x = base[0] + (n - 1) * 2.4, z = base[1] + (n - 1) * 1.2;   // 같은 자리를 고르면 옆으로 비켜 심기
+      const x = OX + base[0] + (n - 1) * 2.4, z = base[1] + (n - 1) * 1.2;   // 같은 자리를 고르면 옆으로 비켜 심기
       const g = myPlant(p); g.position.set(x, 0, z); g.scale.setScalar(instant ? 1 : .01); add(g); block(x, z, .7);
       const say = `${SPOT_KO[spot]}에서 자라고 있는 ${p.name}이에요. 미션 3에서 내가 정한 자리예요.`;
-      const it = { id:'my_' + p.item, kind:'thing', name:`🌱 ${p.name}`, x, z, r:2.2, label:`${p.name} 살펴보기`, room:'garden', say, obj:g };
+      const it = { id:'my_' + p.item, kind:'thing', name:`🌱 ${p.name}`, x, z, r:2.2, label:`${p.name} 살펴보기`, room:'outside', say, obj:g };
       interactables.push(it);
       const el = document.createElement('div'); el.className = 'nm plant'; el.textContent = `🌱 내 ${p.name}`; labelsEl.appendChild(el);
       nameTags.push({ i:{ id:it.id, obj:{ position:g.position, scale:{ y:.95 } } }, el });
@@ -613,13 +652,13 @@ G.finale = (done, instant) => {
     }
     // 정원 곳곳에 꽃 피우기
     const extra = [[-11,-4],[-11,3],[11,1],[11,5.5],[-3,-7.8],[3,-7.8],[-8.5,2],[8.4,-6.8],[6,7.6],[-1.5,7.8],[1.8,-4.4],[-4.4,-4.6]];
-    extra.forEach(([x, z], k) => { const f = lumipul(x, z, 1.1, [0xffb3dd, 0xc8a8ff, 0x8ff5dc, 0xfff1a8][k % 4]); if (!instant) { f.scale.setScalar(.01); growLater(f, 2200 + k * 120, 1.1); } });
+    extra.forEach(([x, z], k) => { const f = lumipul(OX + x, z, 1.1, [0xffb3dd, 0xc8a8ff, 0x8ff5dc, 0xfff1a8][k % 4]); if (!instant) { f.scale.setScalar(.01); growLater(f, 2200 + k * 120, 1.1); } });
     updateCamera(0, true);
   };
   function growLater(o, delay, to) { setTimeout(() => { const t0 = performance.now(); const step = () => { const k = Math.min(1, (performance.now() - t0) / 1200); o.scale.setScalar(.01 + (to - .01) * (1 - Math.pow(1 - k, 3)) * (1 + Math.sin(k * Math.PI) * .12)); if (k < 1) requestAnimationFrame(step); }; step(); }, delay); }
   if (instant) { build(); done && done(); return; }
-  const f = $('fade'); f.querySelector('b').textContent = '정원으로 나가 볼까요?'; f.classList.remove('hidden');
-  setTimeout(() => { build(); log('room_enter', { room:'garden', from:'finale' }); log('ending_garden');
+  const f = $('fade'); f.querySelector('b').textContent = '온실 문이 활짝 열렸어요! 바깥 정원으로 나가요'; f.classList.remove('hidden');
+  setTimeout(() => { build(); log('room_enter', { room:'outside', from:'finale' }); log('ending_garden');
     setTimeout(() => { f.classList.add('hidden'); setTimeout(() => done && done(), 2600); }, 500); }, 1200);
 };
 
@@ -754,6 +793,7 @@ function guideTarget() {
 }
 const clock = new THREE.Clock(); const v = new THREE.Vector3();
 let walkT = 0;
+let skyOn = false;
 function frame() {
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
   const moving = S.started && move(dt);
@@ -764,6 +804,7 @@ function frame() {
   updateCamera(dt);
   if (S.started) { trackZone(); trackIdle(); checkPortal(); }
   updateRobot(dt, t);
+  if (S.room === 'outside' && !skyOn) { skyOn = true; scene.background = new THREE.Color(0x9fdcff); scene.fog.color.setHex(0xbfe8ff); scene.fog.near = 30; scene.fog.far = 70; }
   sun.position.set(player.position.x - 18, 26, player.position.z + 14); sun.target.position.set(player.position.x, 0, player.position.z);
   for (const m of mats) m.material.opacity = .4 + Math.sin(t * 3) * .18;
   for (const gl of glows) { const k = .75 + Math.sin(t * 1.6 + gl.ph) * .25; gl.m.material.color.setHex(gl.base).multiplyScalar(k + .15); gl.m.rotation.y = t * .4 + gl.ph; }
@@ -798,7 +839,7 @@ function frame() {
       edgeArrow.firstElementChild.style.transform = `rotate(${Math.atan2(-ey, ex)}rad)`;
     }
     $('questWhere').textContent = gt.door ? `${gt.door.name} 문으로 가세요 → ${ROOMS[gt.it.room].name}` : `${ROOMS[gt.it.room].name}에 있어요`;
-  } else { edgeArrow.classList.add('hidden'); if (S.finished) $('questWhere').textContent = '정원'; }
+  } else { edgeArrow.classList.add('hidden'); if (S.finished) $('questWhere').textContent = '바깥 정원'; }
   for (const { i, el } of nameTags) {
     v.set(i.obj.position.x, 2.75 * i.obj.scale.y, i.obj.position.z).project(camera);
     const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && S.started;
@@ -821,16 +862,19 @@ function frame() {
 const nameIn = $('nameIn'), startBtn = $('startBtn');
 // 학년·반·번호·이름을 모두 써야 시작 (숫자 칸은 숫자만)
 const whoIns = ['gradeIn', 'classIn', 'numIn'].map($).filter(Boolean);
-const filled = () => !!nameIn.value.trim() && whoIns.every(i => i.value.trim());
+const picks = {};
+document.querySelectorAll('.pick button').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => {
+  picks[b.dataset.g] = b.dataset.v; document.querySelectorAll(`.pick button[data-g="${b.dataset.g}"]`).forEach(x => x.setAttribute('aria-pressed', String(x === b))); startBtn.disabled = !filled(); }); });
+const filled = () => !!nameIn.value.trim() && whoIns.every(i => i.value.trim()) && (!document.querySelector('.pick') || (picks.gender && picks.sci));
 for (const el of [...whoIns, nameIn]) {
   el.addEventListener('input', () => { if (el !== nameIn) el.value = el.value.replace(/\D/g, ''); startBtn.disabled = !filled(); });
   el.addEventListener('keydown', e => { if (e.key === 'Enter' && filled()) startBtn.click(); });
 }
 startBtn.addEventListener('click', () => {
   if (S.started) return; startBtn.blur();
-  S.name = nameIn.value.trim().slice(0, 12); [S.grade, S.cls, S.num] = whoIns.map(i => i.value.trim()); S.student = whoIns.length ? `${S.grade}학년 ${S.cls}반 ${S.num}번 ${S.name}` : S.name; S.started = true; S.t0 = performance.now();
+  S.name = nameIn.value.trim().slice(0, 12); [S.grade, S.cls, S.num] = whoIns.map(i => i.value.trim()); S.gender = picks.gender || ''; S.sci = picks.sci || ''; S.student = whoIns.length ? `${S.grade}학년 ${S.cls}반 ${S.num}번 ${S.name}` : S.name; S.started = true; S.t0 = performance.now();
   S.sid = S.sid || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
-  log('start', { name:S.name, grade:S.grade, cls:S.cls, num:S.num, sid:S.sid, game:VER, ua: navigator.userAgent.slice(0, 120), screen:`${innerWidth}x${innerHeight}`, touch: matchMedia('(pointer:coarse)').matches });
+  log('start', { name:S.name, grade:S.grade, cls:S.cls, num:S.num, gender:S.gender, sciLevel:S.sci, sid:S.sid, game:VER, ua: navigator.userAgent.slice(0, 120), screen:`${innerWidth}x${innerHeight}`, touch: matchMedia('(pointer:coarse)').matches });
   begin(true);
 });
 function begin(fresh) {

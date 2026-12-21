@@ -28,17 +28,17 @@ const PAGES = [
     return `<h3>내가 꾸민 실험</h3><p class="sub">화분 A, B, C의 조건</p>
       ${rows.length ? rows.map(k => `<div class="seat"><h4>${name[k]}</h4><table class="nt"><tr><th></th><th>빛 (하루)</th><th>물 (하루)</th><th>비료</th></tr>${S[k].map((p, i) => `<tr><th>${'ABC'[i]}</th><td>${p.light}시간</td><td>${p.water} mL</td><td>${p.fert}숟가락</td></tr>`).join('')}</table></div>`).join('') : '<p class="empty">아직 꾸민 실험이 없어요.</p>'}`;
   }},
-  { id:'res_light', title:'빛 실험 결과', render() {
+  { id:'res_light', title:'실험 1 · ☀️ 빛 실험 결과', render() {
     return `<h3>빛 실험 결과 (2주 뒤)</h3><p class="sub">빛 시간만 다르게, 물·비료는 같게</p>
       ${bar('4시간', 6, 15, '#5aa98a', ' cm')}${bar('8시간', 11, 15, '#5aa98a', ' cm')}${bar('12시간', 13, 15, '#5aa98a', ' cm')}${bar('16시간', 9, 15, '#5aa98a', ' cm')}
       <div class="memo">16시간 화분: 잎 끝이 갈색으로 탐</div>`;
   }},
-  { id:'res_fert', title:'비료 실험 결과', render() {
+  { id:'res_fert', title:'실험 2 · 🥄 비료 실험 결과', render() {
     return `<h3>비료 실험 결과 (2주 뒤)</h3><p class="sub">비료 양만 다르게, 빛·물은 같게</p>
       ${bar('0숟가락', 7, 15, '#c9a03a', ' cm')}${bar('1숟가락', 10, 15, '#c9a03a', ' cm')}${bar('2숟가락', 12, 15, '#c9a03a', ' cm')}
       <div class="bar"><span>4숟가락</span><i style="width:0"></i><b>시듦</b></div>`;
   }},
-  { id:'res_water', title:'물 실험 결과', render() {
+  { id:'res_water', title:'실험 3 · 💧 물 실험 결과', render() {
     return `<h3>물 실험 결과 (2주 뒤)</h3><p class="sub">물 양만 다르게, 빛·비료는 같게</p>
       ${bar('200 mL', 12.1, 14, '#6aa7c9', ' cm')}${bar('300 mL', 12.3, 14, '#6aa7c9', ' cm')}${bar('400 mL', 12.0, 14, '#6aa7c9', ' cm')}
       <p class="sub">같은 화분을 다시 재면 키가 0.3 cm쯤 오르내려요.</p>`;
@@ -68,6 +68,7 @@ let openedAt = 0, pageAt = 0;
 const unlocked = () => REVIEW ? PAGES.map(p => p.id) : PAGES.map(p => p.id).filter(id => G.S.pages.includes(id));
 
 function open(pageId) {
+  document.getElementById('noteBtn')?.classList.remove('newpg');
   const list = unlocked();
   if (pageId) G.S.page = pageId;
   if (!list.includes(G.S.page)) G.S.page = list[list.length - 1] || 'predict';
@@ -122,7 +123,7 @@ addEventListener('keydown', e => {
 function unlock(...ids) {
   let added = [];
   for (const id of ids) if (byId[id] && !G.S.pages.includes(id)) { G.S.pages.push(id); added.push(id); }
-  if (added.length) { G.log('page_unlock', { pages:added }); G.toast(`기록장에 새 쪽이 생겼어요: ${added.map(id => byId[id].title).join(', ')}`); }
+  if (added.length) { G.log('page_unlock', { pages:added }); G.toast(`기록장에 새 쪽이 생겼어요: ${added.map(id => byId[id].title).join(', ')}`); document.getElementById('noteBtn')?.classList.add('newpg'); }
 }
 
 G.note = { openCell, open, close, toggle: () => panel.classList.contains('hidden') ? open() : close(), unlock, render, isOpen: () => !panel.classList.contains('hidden'), PAGES };

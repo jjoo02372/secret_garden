@@ -25,7 +25,7 @@ if (URL) {
     const s = S(), A = s.answers || {}, ids = Object.keys(META());
     const auto = ids.reduce((t, i) => t + (A[i] && A[i].auto != null ? A[i].auto : 0), 0);
     const sum = k => ids.reduce((t, i) => t + (A[i]?.[k] || 0), 0);
-    return { kind:'session', sid:s.sid, student:s.student || s.name, grade:s.grade, cls:s.cls, num:s.num, name:s.name, game:G.VER, step:s.step, finished:!!s.finished,
+    return { kind:'session', sid:s.sid, student:s.student || s.name, grade:s.grade, cls:s.cls, num:s.num, name:s.name, gender:s.gender || '', sciLevel:s.sci || '', game:G.VER, step:s.step, finished:!!s.finished,
       startedAt:s.log[0]?.at, updatedAt:new Date().toISOString(), answered:ids.filter(i => A[i]).length,
       autoTotal:auto, needsRating:ids.filter(i => A[i] && A[i].auto == null).length,
       aiRequests:sum('aiRequests'), aiAdopt:sum('aiAdopt'), verifies:sum('verifies'), infoViews:sum('infoViews'), choiceChanges:sum('choiceChanges'),

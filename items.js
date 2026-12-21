@@ -25,10 +25,20 @@ function aiBubble(it, st) {
   if (it.ai === 'off') return `<div class="ai off"><b>🤖 ${ROBOT}</b> 충전 중이에요. 지금은 대답할 수 없어요.</div>`;
   return `<div class="ai"><b>🤖 ${ROBOT}</b> “${esc(it.say)}”${st.asked ? `<p class="aiMore">“${esc(it.ask)}”</p>` : ''}</div>`;
 }
+// 실험 세 가지를 색으로 구별: 실험 1 빛(노랑), 실험 2 비료(보라), 실험 3 물(파랑)
+const EXP = { light:{ n:1, ko:'빛 실험', ic:'☀️' }, fert:{ n:2, ko:'비료 실험', ic:'🥄' }, water:{ n:3, ko:'물 실험', ic:'💧' } };
+const EXP_OF = { s1:'light', s2:'fert', s3:'water', s4:'light', s5:'fert', s6:'water' };
+function expStrip(id) {
+  const k = EXP_OF[id]; if (!k) return '';
+  const res = ['s4', 's5', 's6'].includes(id);
+  return `<div class="exps"><p>달빛콩 실험은 모두 <b>3번</b> 해요. 실험마다 알아보는 것이 달라요. ${res ? '지금은 <b>결과</b>를 보는 차례예요.' : '지금은 실험을 <b>꾸미는</b> 차례예요.'}</p><div class="expRow">${Object.entries(EXP).map(([key, e]) => `<span class="ex ex_${key}${key === k ? ' now' : ''}">실험 ${e.n} · ${e.ic} ${e.ko}${key === k ? ' ◀ 지금' : ''}</span>`).join('')}</div></div>`;
+}
 function draw() {
   const who = typeof cur.who === 'function' ? cur.who() : cur.who;
-  head.innerHTML = `<h2>${esc(cur.title)}</h2>${who ? `<small>${esc(who)}</small>` : ''}`;
-  body.innerHTML = aiBubble(cur, cur.st) + cur.render(cur.st);
+  const ek = EXP_OF[cur.id];
+  head.innerHTML = `<h2>${ek ? `<span class="ex ex_${ek} now hx">실험 ${EXP[ek].n} · ${EXP[ek].ic}</span> ` : ''}${esc(cur.title)}</h2>${who ? `<small>${esc(who)}</small>` : ''}`;
+  body.innerHTML = expStrip(cur.id) + aiBubble(cur, cur.st) + cur.render(cur.st);
+  body.querySelectorAll('.lightbtn').forEach(b => { if (b.dataset.k !== 'adopt') b.classList.add('info'); if (cur.st.seen?.[b.dataset.k]) b.classList.add('seen'); });
   const btns = cur.buttons ? cur.buttons(cur.st) : [{ k:'submit', label:'다 했어요' }];
   foot.innerHTML = `<button class="tb ghost" data-k="note">기록장 보기</button>${cur.ai ? `<button class="tb ghost" data-k="ask">🤖 ${ROBOT}에게 묻기</button>` : ''}<span style="flex:1"></span>${btns.map(b => `<button class="tb${b.ghost ? ' ghost' : ''}" data-k="${b.k}" ${b.off ? 'disabled' : ''}>${esc(b.label)}</button>`).join('')}`;
   cur.mount && cur.mount(cur.st);
@@ -65,6 +75,7 @@ box.addEventListener('click', e => {
     if (cur.ai === 'off') { G.log('ai_request', { off:true }); aiPop(null); return; }
     cur.st.asks = (cur.st.asks || 0) + 1; cur.st.asked = true; G.log('ai_request', { n:cur.st.asks }); redraw(); aiPop(cur.ask); return;
   }
+  if (t.classList.contains('lightbtn')) (cur.st.seen = cur.st.seen || {})[t.dataset.k] = true;
   cur.on && cur.on(t, cur.st);
 });
 box.addEventListener('input', e => { if (cur && cur.onInput) cur.onInput(e.target, cur.st); });
@@ -124,7 +135,7 @@ function setupItem({ id, title, varKey, ai, say, ask, aiPots, score }) {
     render(st) {
       st.pots = st.pots || fresh();
       const g = GOAL[varKey];
-      return `<div class="goal"><span class="gi">${g[0]}</span><div><small>이번에 알아볼 것</small><b>${g[3]} 달빛콩 키에 주는 영향</b><span>${g[1]} = ${g[2]}</span></div></div>
+      return `<div class="goal g_${varKey}"><span class="gi">${g[0]}</span><div><small>실험 ${EXP[varKey].n} · ${EXP[varKey].ko}에서 알아볼 것</small><b>${g[3]} 달빛콩 키에 주는 영향</b><span>${g[1]} = ${g[2]}</span></div></div>
         <p class="qq">화분 3개의 빛·물·비료를 골라 실험을 꾸며 보세요. 고른 만큼 아래에 그림으로 보여요.</p>
         ${setupUI(st)}
         ${aiPots ? `<p><button class="tb ghost lightbtn" data-k="adopt">🤖 ${ROBOT}의 제안대로 맞추기</button></p>` : ''}
@@ -289,13 +300,13 @@ ITEMS.s12 = { id:'s12', title:'방문객에게 설명하기', ai:'off', notePage
 /* ---------- 이야기 흐름 ---------- */
 const R = () => '🤖 ' + ROBOT;
 const STEPS = [
-  { id:'s1', mission:1, quest:'실험실에서 빛 실험 꾸미기', target:'lab', unlock:['plan'], lines: () => [{ text:'실험실에 빈 화분 3개와 달빛콩 씨앗이 있어요.' }, { who:R(), text:'먼저 빛이 달빛콩에게 어떤 영향을 주는지 알아봐요!' }] },
-  { id:'s2', mission:1, quest:'실험실에서 비료 실험 꾸미기', target:'lab', lines: () => [{ text:'이번에는 비료 실험을 꾸밀 차례예요.' }] },
-  { id:'s3', mission:1, quest:'실험실에서 물 실험 꾸미기', target:'lab', lines: () => [{ who:R(), text:'앗, 배터리가 부족해요. 잠깐 충전하고 올게요!' }, { text:`${ROBOT}가 충전기로 갔어요. 이번 실험은 혼자 꾸며요.` }],
+  { id:'s1', mission:1, quest:'실험 1 · ☀️ 빛 실험 꾸미기', target:'lab', unlock:['plan'], lines: () => [{ text:'실험실에 빈 화분과 달빛콩 씨앗이 있어요.' }, { text:'달빛콩 실험은 모두 3번 해요. 실험 1은 ☀️ 빛, 실험 2는 🥄 비료, 실험 3은 💧 물이에요.' }, { text:'실험마다 화분 3개를 새로 꾸며요. 먼저 실험 1, ☀️ 빛 실험이에요!' }, { who:R(), text:'먼저 빛이 달빛콩에게 어떤 영향을 주는지 알아봐요!' }] },
+  { id:'s2', mission:1, quest:'실험 2 · 🥄 비료 실험 꾸미기', target:'lab', lines: () => [{ text:'실험 1은 끝났어요. 이번에는 실험 2, 🥄 비료 실험이에요.' }, { text:'비료가 달빛콩 키에 주는 영향을 알아보도록 화분 3개를 새로 꾸며요.' }] },
+  { id:'s3', mission:1, quest:'실험 3 · 💧 물 실험 꾸미기', target:'lab', lines: () => [{ text:'마지막 실험 3, 💧 물 실험이에요. 물이 달빛콩 키에 주는 영향을 알아봐요.' }, { who:R(), text:'앗, 배터리가 부족해요. 잠깐 충전하고 올게요!' }, { text:`${ROBOT}가 충전기로 갔어요. 이번 실험은 혼자 꾸며요.` }],
     before: () => G.robot.setOff(true), then: go => { G.robot.setOff(false); G.fade('2주가 지났어요', go); } },
-  { id:'s4', mission:2, quest:'실험실에서 빛 실험 결과 보기', target:'lab', unlock:['res_light'], lines: () => [{ text:'달빛콩이 자랐어요! 빛 실험 화분의 키를 쟀어요.' }] },
-  { id:'s5', mission:2, quest:'실험실에서 비료 실험 결과 보기', target:'lab', unlock:['res_fert'], lines: () => [{ text:'비료 실험 화분도 살펴봐요.' }] },
-  { id:'s6', mission:2, quest:'실험실에서 물 실험 결과 보기', target:'lab', unlock:['res_water'], lines: () => [{ text:'물 실험 화분도 키를 쟀어요.' }],
+  { id:'s4', mission:2, quest:'실험 1 · ☀️ 빛 실험 결과 보기', target:'lab', unlock:['res_light'], lines: () => [{ text:'달빛콩이 자랐어요! 이제 실험 3개의 결과를 하나씩 봐요.' }, { text:'먼저 실험 1, ☀️ 빛 실험 화분의 키를 쟀어요.' }] },
+  { id:'s5', mission:2, quest:'실험 2 · 🥄 비료 실험 결과 보기', target:'lab', unlock:['res_fert'], lines: () => [{ text:'다음은 실험 2, 🥄 비료 실험 화분이에요.' }] },
+  { id:'s6', mission:2, quest:'실험 3 · 💧 물 실험 결과 보기', target:'lab', unlock:['res_water'], lines: () => [{ text:'마지막으로 실험 3, 💧 물 실험 화분의 키를 쟀어요.' }],
     then: go => { G.note.unlock('summary2', 'cards'); go(); } },
   { id:'s7', mission:3, quest:'정원 설계 탁자에서 달빛콩 자리 정하기', target:'design', lines: () => [{ text:'이제 정원을 꾸밀 차례예요. 기록장에 실험 결과 요약이 붙었어요.' }, { text:'설계 탁자에 정원 지도가 펼쳐져 있어요.' }] },
   { id:'s8', mission:3, quest:'정원 설계 탁자에서 이끼별 자리 정하기', target:'design', lines: () => [{ text:'그늘을 좋아한다는 이끼별 화분이 도착했어요.' }] },
@@ -341,7 +352,36 @@ G.fade = (text, then) => {
   setTimeout(() => { f.classList.add('hidden'); then && then(); }, 2200);
 };
 $('endOk')?.addEventListener('click', () => { $('ending').classList.add('hidden'); G.log('ending_close'); });
-G.ending = () => { G.finale(() => { $('ending').classList.remove('hidden'); G.sfx?.('mission'); }); };
+// 엔딩 축하: 큰 글씨 + 폭죽 + 꽃가루 + 빵빠레
+function celebrate() {
+  G.log('celebrate');
+  G.fanfare?.();
+  const big = document.createElement('div'); big.id = 'bigWin'; big.innerHTML = '<b class="jua">🎉 모든 미션 완료! 🎉</b><span class="jua">비밀의 식물원이 완성되었어요</span>'; document.body.appendChild(big);
+  setTimeout(() => big.classList.add('out'), 4200); setTimeout(() => big.remove(), 5000);
+  const cv = document.createElement('canvas'); cv.id = 'fx'; document.body.appendChild(cv);
+  const c = cv.getContext('2d'), W = cv.width = innerWidth, H = cv.height = innerHeight;
+  const COL = ['#ff5d8f', '#ffb347', '#ffe66b', '#7ee081', '#5cc8ff', '#b68cff', '#ffffff'];
+  const parts = [], rockets = [], t0 = performance.now(), DUR = 9000;
+  for (let i = 0; i < 160; i++) parts.push({ kind:'paper', x:Math.random() * W, y:-Math.random() * H * .8, vx:(Math.random() - .5) * 1.2, vy:1.4 + Math.random() * 2, r:Math.random() * 6, vr:(Math.random() - .5) * .3, w:6 + Math.random() * 6, h:10 + Math.random() * 8, c:COL[i % COL.length] });
+  let nextRocket = 0;
+  const burst = (x, y) => { G.boom?.(); const col = COL[Math.floor(Math.random() * 6)], col2 = COL[Math.floor(Math.random() * 6)];
+    for (let i = 0; i < 90; i++) { const a = i / 90 * Math.PI * 2, sp = 2.5 + Math.random() * 3.5; parts.push({ kind:'spark', x, y, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, life:1, c:i % 2 ? col : col2 }); } };
+  const step = now => {
+    const el = now - t0; c.clearRect(0, 0, W, H);
+    if (el < DUR - 2500 && now > nextRocket) { nextRocket = now + 380 + Math.random() * 350; rockets.push({ x:W * (.12 + Math.random() * .76), y:H, vy:-(9 + Math.random() * 4), ty:H * (.12 + Math.random() * .3) }); }
+    for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y += r.vy; r.vy *= .985; c.fillStyle = '#fff6c8'; c.fillRect(r.x - 2, r.y, 4, 12); if (r.y <= r.ty || r.vy > -2) { burst(r.x, r.y); rockets.splice(i, 1); } }
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i];
+      if (p.kind === 'paper') { p.x += p.vx + Math.sin(el / 400 + p.r) * .6; p.y += p.vy; p.r += p.vr; if (p.y > H + 20) { if (el < DUR - 3000) { p.y = -20; p.x = Math.random() * W; } else { parts.splice(i, 1); continue; } }
+        c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.c; c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); c.restore(); }
+      else { p.x += p.vx; p.y += p.vy; p.vy += .06; p.vx *= .98; p.vy *= .98; p.life -= .014; if (p.life <= 0) { parts.splice(i, 1); continue; }
+        c.globalAlpha = p.life; c.fillStyle = p.c; c.beginPath(); c.arc(p.x, p.y, 4, 0, 7); c.fill(); c.globalAlpha = 1; } }
+    if (el < DUR || parts.length) requestAnimationFrame(step); else cv.remove();
+  };
+  requestAnimationFrame(step);
+}
+G.celebrate = celebrate;
+$('endFx')?.addEventListener('click', () => { G.log('celebrate_again'); celebrate(); });
+G.ending = () => { G.finale(() => { celebrate(); setTimeout(() => { $('ending').classList.remove('hidden'); G.sfx?.('mission'); }, 4600); }); };
 
 if (location.hash === '#review') {
   const sel = document.createElement('select'); sel.className = 'revJump'; sel.setAttribute('aria-label', '장면으로 바로 가기');

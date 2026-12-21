@@ -44,4 +44,26 @@ const paint = () => { btn.innerHTML = `<span style="font-size:20px">${on ? '🔊
 paint(); $('tools').prepend(btn);
 btn.addEventListener('click', () => { wake(); on = !on; localStorage.setItem('secret-garden-sound', on ? 'on' : 'off'); if (master) master.gain.value = on ? 1 : 0; paint(); G.log('sound_toggle', { on }); if (on) G.sfx('button'); });
 G.soundOn = () => on;
+
+// 엔딩 빵빠레: 나팔 소리를 합성 (도-미-솔-높은 도, 그리고 화음)
+function horn(f, t, d, v = .22) {
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = f; o2.frequency.value = f * 1.003; lp.type = 'lowpass'; lp.frequency.value = 2400;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .03); g.gain.setValueAtTime(v * .85, t + d - .06); g.gain.linearRampToValueAtTime(0, t + d);
+  o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(master); o.start(t); o2.start(t); o.stop(t + d + .02); o2.stop(t + d + .02);
+}
+G.fanfare = () => {
+  if (!ctx || !on) return; if (ctx.state === 'suspended') ctx.resume();
+  const t = ctx.currentTime + .05, N = [523.25, 659.25, 783.99];
+  horn(N[0], t, .14); horn(N[1], t + .16, .14); horn(N[2], t + .32, .14); horn(1046.5, t + .48, .3);
+  horn(783.99, t + .82, .12); horn(1046.5, t + .96, 1.1, .2); horn(659.25, t + .96, 1.1, .12); horn(523.25, t + .96, 1.1, .12);
+};
+// 폭죽 '펑' (잡음을 짧게)
+G.boom = (vol = .25) => {
+  if (!ctx || !on) return;
+  const n = ctx.sampleRate * .5, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; lp.type = 'lowpass'; lp.frequency.value = 900 + Math.random() * 600; g.gain.value = vol;
+  s.connect(lp); lp.connect(g); g.connect(master); s.start();
+};
 }

@@ -85,6 +85,10 @@ h1,h2,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
 .who4 label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#cdd5ee}
 .who4 input{width:100%;font:inherit;font-size:20px;padding:10px 8px;border-radius:14px;border:2px solid var(--line);background:#141b36;color:#fff;text-align:center}
 .who4 input:focus{outline:none;border-color:var(--glow)}
+.pick{display:flex;align-items:center;gap:8px;margin-top:10px}
+.pick span{flex:1;text-align:left;font-size:15px;color:#cdd5ee}
+.pick button{min-width:58px;height:46px;border-radius:14px;border:2px solid var(--line);background:#141b36;color:#fff;font-family:Jua,sans-serif;font-size:19px}
+.pick button[aria-pressed=true]{background:var(--glow);border-color:var(--glow);color:#0d2a24}
 #startBtn{margin-top:12px;width:100%;height:54px;border-radius:16px;border:0;background:var(--glow);color:#0d2a24;font-family:Jua,sans-serif;font-size:22px}
 #startBtn:disabled{opacity:.45;cursor:default}
 #start .help{margin-top:18px;font-size:14px;color:#9fb0d6}
@@ -199,6 +203,13 @@ table.nt td:has(.vbtn){padding:3px}
 #ending .card{pointer-events:auto;background:rgba(20,26,48,.88);border-radius:22px;padding:16px 22px;max-width:560px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 @keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .nm.plant{background:rgba(47,120,80,.9)}
+#fx{position:fixed;inset:0;z-index:39;pointer-events:none}
+#bigWin{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:41;text-align:center;pointer-events:none;background:rgba(20,26,48,.9);border:3px solid #ffd34d;border-radius:28px;padding:18px 34px 20px;box-shadow:0 12px 40px rgba(0,0,0,.4);animation:win .9s cubic-bezier(.2,1.6,.4,1) both;transition:opacity .7s}
+#bigWin b{display:block;font-size:clamp(30px,7vw,64px);color:#ffe66b;text-shadow:0 4px 0 #c0392b;white-space:nowrap}
+#bigWin span{display:inline-block;margin-top:8px;font-size:clamp(18px,3.6vw,28px);background:#c0392b;color:#fff;border-radius:999px;padding:6px 20px}
+#bigWin.out{opacity:0}
+@keyframes win{from{transform:translateX(-50%) scale(.2) rotate(-8deg);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.endTag{display:inline-block;background:#c0392b;color:#fff;border-radius:999px;padding:3px 14px;font-size:16px;margin-bottom:6px}
 #ending h1{font-size:clamp(24px,5vw,36px);margin:0 0 10px;text-shadow:0 0 24px rgba(99,230,195,.6)}
 .revJump{position:fixed;left:12px;bottom:44px;z-index:45;min-height:40px;font:inherit;font-size:14px;border-radius:10px;padding:0 8px}
 @media (max-width:640px){.plan{grid-template-columns:minmax(0,1fr)}.spot{min-height:90px}.water{grid-template-columns:repeat(4,minmax(0,1fr))}.qq{font-size:18px}}
@@ -254,6 +265,24 @@ table.nt td:has(.vbtn){padding:3px}
 .mini{width:100%;max-width:120px;display:block;margin:6px auto 0}
 .mini2{width:100%;max-width:200px;display:block;margin:4px auto}
 .lightbtn{background:#e2efe6;color:#1d4037;min-height:44px}
+.exps{background:#f4f7f5;border:1px solid #cfdcd4;border-radius:14px;padding:8px 12px;margin:0 0 10px;color:#1d3a33}
+.exps p{margin:0 0 6px;font-size:15px}
+.expRow{display:flex;gap:6px;flex-wrap:wrap}
+.ex{font-family:Jua,sans-serif;font-size:15px;border-radius:999px;padding:4px 12px;border:2px solid;opacity:.55}
+.hx{font-size:16px!important;vertical-align:middle;margin-right:4px}
+.ex.now{opacity:1;font-size:17px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.ex_light{border-color:#f2a91c;color:#7a4d00}.ex_light.now{background:#ffd34d}
+.ex_fert{border-color:#9b6bd6;color:#4a2a7a}.ex_fert.now{background:#d9c4ff}
+.ex_water{border-color:#3f8fe6;color:#0d3d75}.ex_water.now{background:#a9d3ff}
+.goal.g_fert{background:#f3ecff;border-color:#9b6bd6;color:#2e1a4f}.goal.g_fert small{color:#6a4a9a}
+.goal.g_water{background:#e6f2ff;border-color:#3f8fe6;color:#0d2d55}.goal.g_water small{color:#2f5f95}
+.lightbtn.info{background:#e5484d;color:#fff;font-weight:700;border:0;box-shadow:0 3px 0 #a5262b;animation:infoPulse 1.4s ease-in-out infinite}
+.lightbtn.info::before{content:'👀 '}
+.lightbtn.info.seen{animation:none;background:#f6c9cb;color:#7a1c20;box-shadow:none}
+.lightbtn.info.seen::before{content:'✓ '}
+@keyframes infoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#noteBtn.newpg{background:#e5484d;border-color:#e5484d;color:#fff;animation:infoPulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.lightbtn.info,#noteBtn.newpg{animation:none}}
 .goal{display:flex;gap:12px;align-items:center;background:#fff6d6;border:2px solid #f2c230;border-radius:16px;padding:10px 14px;margin:0 0 10px;color:#3a2c00}
 .goal .gi{font-size:40px;line-height:1}
 .goal small{display:block;font-size:13px;color:#7a5a1a}.goal b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:22px}.goal span{font-size:14px}
@@ -327,7 +356,7 @@ table.nt td:has(.vbtn){padding:3px}
 
 <div id="task" class="hidden" role="dialog" aria-modal="true"><div class="tbox"><button class="close" id="taskX" aria-hidden="true" tabindex="-1" style="display:none"></button><div id="taskHead"></div><div class="paper" id="taskBody"></div><div id="taskFoot"></div></div></div>
 <div id="fade" class="hidden"><b class="jua"></b></div>
-<div id="ending" class="hidden"><div class="card"><h1>비밀의 식물원이 문을 열었어요!</h1><p>내가 정한 자리에서 달빛콩, 이끼별, 물방울초가 자라고 있어요.<br>정원을 걸으며 내가 키운 식물을 살펴보세요.</p><div class="row" style="justify-content:center"><button class="tb ghost" id="endRestart">처음부터 다시 하기</button><button class="tb" id="endOk">정원 둘러보기</button></div></div></div>
+<div id="ending" class="hidden"><div class="card"><small class="endTag jua">🏁 게임 끝</small><h1>🎉 비밀의 식물원 완성! 🎉</h1><p>모든 미션을 끝냈어요. 정말 수고했어요!<br>바깥 정원에서 내가 정한 자리에 달빛콩, 이끼별, 물방울초가 자라고 있어요.</p><div class="row" style="justify-content:center"><button class="tb ghost" id="endRestart">처음부터 다시 하기</button><button class="tb ghost" id="endFx">🎆 폭죽 다시 보기</button><button class="tb" id="endOk">정원 둘러보기</button></div></div></div>
 <div id="panel" class="hidden"><div class="box"><button class="close" id="panelClose" aria-label="닫기">✕</button><div id="panelBody"></div></div></div>
 
 <div id="start">
@@ -348,6 +377,8 @@ table.nt td:has(.vbtn){padding:3px}
       <label>번호<input id="numIn" inputmode="numeric" maxlength="2" autocomplete="off"></label>
     </div>
     <input id="nameIn" maxlength="12" placeholder="이름을 써 주세요" autocomplete="off" aria-label="이름">
+    <div class="pick" role="group" aria-labelledby="gLbl"><span id="gLbl">성별</span><button type="button" data-g="gender" data-v="남">남</button><button type="button" data-g="gender" data-v="여">여</button></div>
+    <div class="pick" role="group" aria-labelledby="sLbl"><span id="sLbl">나의 과학 실력은?</span><button type="button" data-g="sci" data-v="상">상</button><button type="button" data-g="sci" data-v="중">중</button><button type="button" data-g="sci" data-v="하">하</button></div>
     <button id="startBtn" disabled>식물원에 들어가기</button>
     <div class="help">움직이기: 방향키·WASD 또는 화면 왼쪽을 끌기<br>말 걸기·살펴보기: Space 또는 동그란 버튼 · 기록장: N</div>
     <div id="err"></div>
