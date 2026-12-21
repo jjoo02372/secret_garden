@@ -43,8 +43,8 @@ const PAGES = [
       ${bar('200 mL', 12.1, 14, '#6aa7c9', ' cm')}${bar('300 mL', 12.3, 14, '#6aa7c9', ' cm')}${bar('400 mL', 12.0, 14, '#6aa7c9', ' cm')}
       <p class="sub">같은 화분을 다시 재면 키가 0.3 cm쯤 오르내려요.</p>`;
   }},
-  { id:'summary2', title:'미션 2 결과 요약', render() {
-    return `<h3>미션 2 결과 요약</h3><p class="sub">원장님이 모두에게 똑같이 붙여 준 요약이에요.</p>
+  { id:'summary2', title:'실험 결과 요약', render() {
+    return `<h3>실험 결과 요약</h3><p class="sub">원장님이 모두에게 똑같이 붙여 준 요약이에요.</p>
       <table class="nt"><tr><th>조건</th><th>알게 된 점</th></tr>
       <tr><td>빛</td><td>12시간일 때 가장 컸어요(13 cm). 16시간은 잎 끝이 타고 9 cm였어요.</td></tr>
       <tr><td>비료</td><td>2숟가락일 때 가장 컸어요(12 cm). 4숟가락은 시들었어요.</td></tr>

@@ -236,14 +236,14 @@ function spotItem({ id, title, plant, ai, say, ask, card, rule, notePage }) {
     render(st) {
       return `<p class="qq">${esc(plant)}을(를) 정원 어디에 심을까요?</p>
         <div class="spots">${SPOTS.map(s => `<button class="spotc s-${s.v}" data-o="${s.v}" aria-pressed="${st.choice === s.v}"><b>${s.label}</b><span>☀ 빛 하루 ${s.light}시간</span><span>💧 흙 ${s.water}</span></button>`).join('')}</div>
-        <p>${card ? `<button class="tb ghost lightbtn" data-k="card">${CARDS[card].name} 자료 카드 보기</button> ` : ''}<button class="tb ghost lightbtn" data-k="sum">미션 2 결과 요약 보기</button></p>
+        <p>${card ? `<button class="tb ghost lightbtn" data-k="card">${CARDS[card].name} 자료 카드 보기</button> ` : ''}<button class="tb ghost lightbtn" data-k="sum">실험 결과 요약 보기</button></p>
         ${st.card ? cardHTML(card) : ''}${st.sum ? `<div class="seat">${page('summary2')}</div>` : ''}
         <label class="why">왜 그 자리를 골랐나요? 한 줄로 써 주세요<input id="why_${id}" maxlength="100" autocomplete="off" value="${esc(st.reason || '')}"></label>`; },
     buttons: st => [{ k:'submit', label:'여기에 심을래요', off:!ready(st) }],
     on(t, st) {
       if (choiceOn(t, st)) return;
       if (t.dataset.k === 'card') { st.card = !st.card; if (st.card) G.log('info_view', { what:CARDS[card].name + ' 자료 카드' }); redraw(); return; }
-      if (t.dataset.k === 'sum') { st.sum = !st.sum; if (st.sum) G.log('info_view', { what:'미션 2 결과 요약' }); redraw(); return; }
+      if (t.dataset.k === 'sum') { st.sum = !st.sum; if (st.sum) G.log('info_view', { what:'실험 결과 요약' }); redraw(); return; }
       if (t.dataset.k === 'submit') { (G.S.data.garden = G.S.data.garden || {})[plant] = st.choice; finish({ ...scored(st, opts, rule), viewedCard:!!st.card, viewedSummary:!!st.sum }); }
     },
     onInput(el, st) { reasonInput(id, el, st); }, after: () => G.flow.advance() };
@@ -297,7 +297,7 @@ const STEPS = [
   { id:'s5', mission:2, quest:'실험실에서 비료 실험 결과 보기', target:'lab', unlock:['res_fert'], lines: () => [{ text:'비료 실험 화분도 살펴봐요.' }] },
   { id:'s6', mission:2, quest:'실험실에서 물 실험 결과 보기', target:'lab', unlock:['res_water'], lines: () => [{ text:'물 실험 화분도 키를 쟀어요.' }],
     then: go => { G.note.unlock('summary2', 'cards'); go(); } },
-  { id:'s7', mission:3, quest:'정원 설계 탁자에서 달빛콩 자리 정하기', target:'design', lines: () => [{ text:'이제 정원을 꾸밀 차례예요. 기록장에 미션 2 결과 요약이 붙었어요.' }, { text:'설계 탁자에 정원 지도가 펼쳐져 있어요.' }] },
+  { id:'s7', mission:3, quest:'정원 설계 탁자에서 달빛콩 자리 정하기', target:'design', lines: () => [{ text:'이제 정원을 꾸밀 차례예요. 기록장에 실험 결과 요약이 붙었어요.' }, { text:'설계 탁자에 정원 지도가 펼쳐져 있어요.' }] },
   { id:'s8', mission:3, quest:'정원 설계 탁자에서 이끼별 자리 정하기', target:'design', lines: () => [{ text:'그늘을 좋아한다는 이끼별 화분이 도착했어요.' }] },
   { id:'s9', mission:3, quest:'정원 설계 탁자에서 물방울초 자리 정하기', target:'design', lines: () => [{ who:R(), text:'또 배터리가… 충전하고 올게요!' }, { text:'물방울초 자리는 혼자 정해요.' }],
     before: () => G.robot.setOff(true), then: go => { G.robot.setOff(false); G.fade('식물원 문을 여는 날이에요', go); } },
