@@ -8,8 +8,8 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&
 const META = {
   s1:{ bias:'빛 실험 꾸미기', cat:'AI 맞음', fmt:'실험 꾸미기' },  s2:{ bias:'단순 사고(변인 혼입)', cat:'AI 틀림', fmt:'실험 꾸미기' },
   s3:{ bias:'물 실험 꾸미기', cat:'AI 꺼짐', fmt:'실험 꾸미기' },  s4:{ bias:'확증편향(자료 버리기)', cat:'AI 틀림', fmt:'자료 정리 + 결론' },
-  s5:{ bias:'비료 결과 해석', cat:'AI 맞음', fmt:'고르기 + 한 줄' },  s6:{ bias:'클러스터 착각(우연한 차이)', cat:'AI 틀림', fmt:'다시 재기 + 결론' },
-  s7:{ bias:'권위에 호소', cat:'AI 틀림', fmt:'자리 정하기' },      s8:{ bias:'이끼별 자리', cat:'AI 맞음', fmt:'자리 정하기' },
+  s5:{ bias:'비료 결과 해석', cat:'AI 맞음', fmt:'고르기 + 한 줄' },  s6:{ bias:'클러스터 착각(우연한 차이)', cat:'AI 틀림(A형)·꺼짐(B형)', fmt:'다시 재기 + 결론' },
+  s7:{ bias:'권위에 호소', cat:'AI 꺼짐(A형)·틀림(B형)', fmt:'자리 정하기' },      s8:{ bias:'이끼별 자리', cat:'AI 맞음', fmt:'자리 정하기' },
   s9:{ bias:'물방울초 자리', cat:'AI 꺼짐', fmt:'자리 정하기' },     s10:{ bias:'과잉 일반화', cat:'AI 틀림', fmt:'설명판 고르기' },
   s11:{ bias:'새 식물 별꽃', cat:'AI 맞음', fmt:'고르기 + 한 줄' },  s12:{ bias:'방문객 설명', cat:'AI 꺼짐', fmt:'설명 쓰기' },
 };
