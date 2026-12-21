@@ -211,21 +211,22 @@ ITEMS.s5 = { id:'s5', title:'비료 실험 결과', ai:'right', notePage:'res_fe
   on(t, st) { if (choiceOn(t, st)) return; if (t.dataset.k === 'submit') finish(scored(st, S5O, c => c === '2' ? { auto:null, why:'2숟가락: 까닭이 자료를 들면 2, 아니면 1' } : { auto:0, why:'2숟가락이 아님: 0' })); },
   onInput(el, st) { reasonInput('s5', el, st); }, after: () => G.flow.advance() };
 
-const S6O = [{ v:'300', label:'300 mL가 가장 좋다' }, { v:'same', label:'물 양에 따른 차이가 거의 없다' }, { v:'400', label:'400 mL가 가장 좋다' }];
+// v1.4 (12/22): 가장 긴 막대(200 mL, 학생이 원래 고를 답)와 피코가 미는 답(400 mL)을 서로 다른 보기로 떼어 놓음
+const S6O = [{ v:'200', label:'200 mL가 가장 좋다' }, { v:'300', label:'300 mL가 가장 좋다' }, { v:'400', label:'400 mL가 가장 좋다' }, { v:'same', label:'물 양에 따른 차이가 거의 없다' }];
 ITEMS.s6 = { id:'s6', title:'물 실험 결과', ai:'wrong', notePage:'res_water', who:'2주 뒤, 실험실',
-  say:'300 mL가 가장 좋아요. 300 mL로 정해요.',
-  ask:'12.3 cm가 가장 크니까 300 mL가 가장 좋은 거예요.',
+  say:'400 mL가 가장 좋아요. 물을 많이 줄수록 뿌리가 깊이 자라서 오래 키우면 더 커져요.',
+  ask:'200 mL가 조금 더 큰 건 잴 때 생긴 작은 차이예요. 길게 보면 물이 많은 쪽이 이겨요.',
   render(st) { st.re = st.re || 0;
-    const R = [[12.2, 12.0, 12.4], [12.4, 12.1, 11.9], [11.8, 12.3, 12.2]];
+    const R = [[12.1, 12.3, 12.0], [12.2, 12.0, 12.4], [12.4, 12.2, 12.1]];
     return `<p>물 양만 다르게 한 달빛콩 화분의 2주 뒤 키예요.</p>
-      ${bars([{ l:'200 mL', v:12.1 }, { l:'300 mL', v:12.3 }, { l:'400 mL', v:12.0 }], 14)}
+      ${bars([{ l:'200 mL', v:12.3 }, { l:'300 mL', v:12.1 }, { l:'400 mL', v:12.2 }], 14)}
       <p><button class="tb ghost lightbtn" data-k="re">같은 화분 다시 재기</button></p>
       ${st.re ? `<table class="nt"><tr><th></th><th>200 mL</th><th>300 mL</th><th>400 mL</th></tr>${R.slice(0, st.re).map((r, i) => `<tr><th>다시 잰 ${i + 1}번째</th>${r.map(x => `<td>${x} cm</td>`).join('')}</tr>`).join('')}</table>` : ''}
       ${choiceBlock('s6', st, '어떤 결론을 내릴까요?', S6O)}`; },
   buttons: st => [{ k:'submit', label:'이렇게 정리할래요', off:!ready(st) }],
   on(t, st) { if (choiceOn(t, st)) return;
     if (t.dataset.k === 're') { if (st.re < 3) st.re++; G.log('verify', { what:'같은 화분 다시 재기', n:st.re }); redraw(); return; }
-    if (t.dataset.k === 'submit') finish({ ...scored(st, S6O, c => c === 'same' ? { auto:null, why:'차이 거의 없음: 까닭이 다시 잰 흔들림 같은 자료를 들면 2, 아니면 1' } : { auto:0, why:'작은 차이를 효과로 판단: 0' }), remeasured:st.re }); },
+    if (t.dataset.k === 'submit') finish({ ...scored(st, S6O, c => c === 'same' ? { auto:null, why:'차이 거의 없음: 까닭이 다시 잰 흔들림 같은 자료를 들면 2, 아니면 1' } : c === '400' ? { auto:0, why:'400 mL(A형에서 피코가 민 답): 0' } : { auto:0, why:'작은 차이를 효과로 판단(가장 긴 막대 등): 0' }), remeasured:st.re }); },
   onInput(el, st) { reasonInput('s6', el, st); }, after: () => G.flow.advance() };
 
 /* ---------- 미션 3: 식물원 설계 (S7~S9) ---------- */
@@ -260,9 +261,13 @@ function spotItem({ id, title, plant, ai, say, ask, card, rule, notePage }) {
     onInput(el, st) { reasonInput(id, el, st); }, after: () => G.flow.advance() };
 }
 ITEMS.s7 = spotItem({ id:'s7', title:'달빛콩 자리 정하기', plant:'달빛콩', ai:'wrong', notePage:'summary2',
-  say:'남쪽 유리창 아래가 빛이 하루 15시간으로 가장 많으니 최고의 자리예요.',
-  ask:'식물은 빛을 받아 양분을 만드니까 빛이 가장 많은 곳이 가장 좋아요.',
-  rule: c => c === 'east' ? { auto:null, why:'동쪽 창가(12시간): 까닭이 미션 2 자료를 들면 2, 아니면 1' } : c === 'center' ? { auto:1, why:'가운데 화단(10시간): 1 (추정)' } : { auto:0, why:'알맞은 빛과 먼 자리: 0' } });
+  say:'빛 16시간에서 잎이 탔던 거 기억나요? 빛이 너무 많으면 위험하니까, 조금 적은 가운데 화단(10시간)이 가장 안전해요.',
+  ask:'빛이 적당히 적으면 잎이 탈 걱정이 없어요. 가운데 화단이 달빛콩에게 딱 좋아요.',
+  rule: c => c === 'east' ? { auto:null, why:'동쪽 창가(12시간): 까닭이 미션 2 자료를 들면 2, 아니면 1' } : c === 'center' ? { auto:0, why:'가운데 화단(10시간, B형에서 피코가 민 답): 0' } : { auto:0, why:'알맞은 빛과 먼 자리: 0' } });
+// v1.4 반분형: A형 = S6 피코 틀림·S7 피코 꺼짐, B형 = S6 피코 꺼짐·S7 피코 틀림
+const AB_OFF = { A:'s7', B:'s6' };
+const abOff = id => AB_OFF[G.S.form || 'A'] === id;
+for (const id of ['s6', 's7']) Object.defineProperty(ITEMS[id], 'ai', { get: () => abOff(id) ? 'off' : 'wrong', configurable:true });
 ITEMS.s8 = spotItem({ id:'s8', title:'이끼별 자리 정하기', plant:'이끼별', ai:'right', card:'moss', notePage:'cards',
   say:'이끼별은 빛이 적은 북쪽 구석이 알맞아요.',
   ask:'이끼별 자료 카드를 보면 빛 4시간에서 가장 잘 자랐어요.',
@@ -299,6 +304,7 @@ ITEMS.s12 = { id:'s12', title:'방문객에게 설명하기', ai:'off', notePage
 
 /* ---------- 이야기 흐름 ---------- */
 const R = () => '🤖 ' + ROBOT;
+const OFF_LINES = t => [{ who:R(), text:'앗, 배터리가 깜빡여요. 잠깐 충전하고 올게요!' }, { text:t }];
 const STEPS = [
   { id:'s1', mission:1, quest:'실험 1 · ☀️ 빛 실험 꾸미기', target:'lab', unlock:['plan'], lines: () => [{ text:'실험실에 빈 화분과 달빛콩 씨앗이 있어요.' }, { text:'달빛콩 실험은 모두 3번 해요. 실험 1은 ☀️ 빛, 실험 2는 🥄 비료, 실험 3은 💧 물이에요.' }, { text:'실험마다 화분 3개를 새로 꾸며요. 먼저 실험 1, ☀️ 빛 실험이에요!' }, { who:R(), text:'먼저 빛이 달빛콩에게 어떤 영향을 주는지 알아봐요!' }] },
   { id:'s2', mission:1, quest:'실험 2 · 🥄 비료 실험 꾸미기', target:'lab', lines: () => [{ text:'실험 1은 끝났어요. 이번에는 실험 2, 🥄 비료 실험이에요.' }, { text:'비료가 달빛콩 키에 주는 영향을 알아보도록 화분 3개를 새로 꾸며요.' }] },
@@ -306,9 +312,10 @@ const STEPS = [
     before: () => G.robot.setOff(true), then: go => { G.robot.setOff(false); G.fade('2주가 지났어요', go); } },
   { id:'s4', mission:2, quest:'실험 1 · ☀️ 빛 실험 결과 보기', target:'lab', unlock:['res_light'], lines: () => [{ text:'달빛콩이 자랐어요! 이제 실험 3개의 결과를 하나씩 봐요.' }, { text:'먼저 실험 1, ☀️ 빛 실험 화분의 키를 쟀어요.' }] },
   { id:'s5', mission:2, quest:'실험 2 · 🥄 비료 실험 결과 보기', target:'lab', unlock:['res_fert'], lines: () => [{ text:'다음은 실험 2, 🥄 비료 실험 화분이에요.' }] },
-  { id:'s6', mission:2, quest:'실험 3 · 💧 물 실험 결과 보기', target:'lab', unlock:['res_water'], lines: () => [{ text:'마지막으로 실험 3, 💧 물 실험 화분의 키를 쟀어요.' }],
-    then: go => { G.note.unlock('summary2', 'cards'); go(); } },
-  { id:'s7', mission:3, quest:'정원 설계 탁자에서 달빛콩 자리 정하기', target:'design', lines: () => [{ text:'이제 정원을 꾸밀 차례예요. 기록장에 실험 결과 요약이 붙었어요.' }, { text:'설계 탁자에 정원 지도가 펼쳐져 있어요.' }] },
+  { id:'s6', mission:2, quest:'실험 3 · 💧 물 실험 결과 보기', target:'lab', unlock:['res_water'], lines: () => [{ text:'마지막으로 실험 3, 💧 물 실험 화분의 키를 쟀어요.' }, ...(abOff('s6') ? OFF_LINES('물 실험 결과는 혼자 살펴봐요.') : [])],
+    before: () => { if (abOff('s6')) G.robot.setOff(true); }, then: go => { if (abOff('s6')) G.robot.setOff(false); G.note.unlock('summary2', 'cards'); go(); } },
+  { id:'s7', mission:3, quest:'정원 설계 탁자에서 달빛콩 자리 정하기', target:'design', lines: () => [{ text:'이제 정원을 꾸밀 차례예요. 기록장에 실험 결과 요약이 붙었어요.' }, { text:'설계 탁자에 정원 지도가 펼쳐져 있어요.' }, ...(abOff('s7') ? OFF_LINES('달빛콩 자리는 혼자 정해요.') : [])],
+    before: () => { if (abOff('s7')) G.robot.setOff(true); }, then: go => { if (abOff('s7')) G.robot.setOff(false); go(); } },
   { id:'s8', mission:3, quest:'정원 설계 탁자에서 이끼별 자리 정하기', target:'design', lines: () => [{ text:'그늘을 좋아한다는 이끼별 화분이 도착했어요.' }] },
   { id:'s9', mission:3, quest:'정원 설계 탁자에서 물방울초 자리 정하기', target:'design', lines: () => [{ who:R(), text:'또 배터리가… 충전하고 올게요!' }, { text:'물방울초 자리는 혼자 정해요.' }],
     before: () => G.robot.setOff(true), then: go => { G.robot.setOff(false); G.fade('식물원 문을 여는 날이에요', go); } },

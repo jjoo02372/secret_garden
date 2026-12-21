@@ -10,7 +10,7 @@ const VERSION = { blue:{best:'red', third:'yellow'}, red:{best:'yellow', third:'
 
 let S = { name:'', started:false, step:'meetTeacher', predict:null, met:{}, pos:{x:0,z:7}, room:'garden', t0:0, log:[], pages:[], page:'mission', cells:{}, data:{}, answers:{}, tasks:{} };
 const G = window.G = {};
-const VER = 'v1.3-ending (2026-12-21)';
+const VER = 'v1.4-ab (2026-12-22)';
 Object.defineProperty(G, 'S', { get: () => S });
 const now = () => S.t0 ? Math.round(performance.now() - S.t0 + (S.elapsedBefore||0)) : 0;
 // 모든 기록에 시간(t: 시작 후 ms), 실제 시각, 그때의 진행 단계와 열려 있던 문항을 붙인다
@@ -874,7 +874,8 @@ startBtn.addEventListener('click', () => {
   if (S.started) return; startBtn.blur();
   S.name = nameIn.value.trim().slice(0, 12); [S.grade, S.cls, S.num] = whoIns.map(i => i.value.trim()); S.gender = picks.gender || ''; S.sci = picks.sci || ''; S.student = whoIns.length ? `${S.grade}학년 ${S.cls}반 ${S.num}번 ${S.name}` : S.name; S.started = true; S.t0 = performance.now();
   S.sid = S.sid || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
-  log('start', { name:S.name, grade:S.grade, cls:S.cls, num:S.num, gender:S.gender, sciLevel:S.sci, sid:S.sid, game:VER, ua: navigator.userAgent.slice(0, 120), screen:`${innerWidth}x${innerHeight}`, touch: matchMedia('(pointer:coarse)').matches });
+  S.form = S.form || (Math.random() < 0.5 ? 'A' : 'B'); // 반분형: A형 S6 피코 틀림·S7 꺼짐, B형 반대
+  log('start', { form:S.form, name:S.name, grade:S.grade, cls:S.cls, num:S.num, gender:S.gender, sciLevel:S.sci, sid:S.sid, game:VER, ua: navigator.userAgent.slice(0, 120), screen:`${innerWidth}x${innerHeight}`, touch: matchMedia('(pointer:coarse)').matches });
   begin(true);
 });
 function begin(fresh) {

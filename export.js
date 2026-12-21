@@ -10,7 +10,7 @@ function loadArchive() { try { return JSON.parse(localStorage.getItem(KEY) || '[
 function saveArchive(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch { return false; } }
 function snapshot() {
   const S = G.S;
-  return { sid:S.sid, name:S.student || S.name, game:G.VER, predict:S.predict, version:S.version, finished:!!S.finished,
+  return { sid:S.sid, name:S.student || S.name, game:G.VER, form:S.form || '', predict:S.predict, version:S.version, finished:!!S.finished,
     startedAt:S.log[0]?.at, savedAt:new Date().toISOString(), answers:S.answers, tasks:S.tasks, log:S.log };
 }
 function archiveCurrent() {
