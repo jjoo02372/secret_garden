@@ -313,7 +313,7 @@ const flow = {
   start() { G.setStep('s1'); G.note.unlock('plan'); },
   advance() {
     const i = STEPS.findIndex(s => s.id === G.S.step), s = STEPS[i];
-    const go = () => { const n = STEPS[i + 1]; if (n) { if (s && s.mission && n.mission !== s.mission) { G.sfx?.('mission'); G.toast(`미션 ${s.mission} 완료!`); } G.setStep(n.id); if (n.unlock) G.note.unlock(...n.unlock); } };
+    const go = () => { if (s) G.plantAfter?.(s.id); const n = STEPS[i + 1]; if (n) { if (s && s.mission && n.mission !== s.mission) { G.sfx?.('mission'); G.toast(`미션 ${s.mission} 완료!`); } G.setStep(n.id); if (n.unlock) G.note.unlock(...n.unlock); } };
     if (s && s.then) s.then(go); else go();
   },
   questText() { const s = stepOf(G.S.step); return s ? (s.mission ? `미션 ${s.mission} · ` : '') + s.quest : null; },

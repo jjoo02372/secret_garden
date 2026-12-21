@@ -63,9 +63,9 @@ const ACT = { start:'게임 시작', resume:'이어서 하기', line:'대화 읽
   ai_join:'피코 합류', ai_state:'피코 상태 바뀜', ai_request:'🤖 AI에게 묻기', ai_adopt:'🤖 AI 제안 채택', ai_popup_close:'AI 대답 창 닫음',
   verify:'✔ 검증(직접 확인)', info_view:'📄 자료 보기', choice_select:'답 고름', setup_change:'실험 조건 바꿈', value_toggle:'자료 값 지움/되살림',
   reason_input:'까닭 쓰기 시작', cell_open:'기록장 칸 열기', note_open:'기록장 열기', note_close:'기록장 닫기', page_view:'기록장 쪽 넘김', page_leave:'기록장 쪽 떠남', page_unlock:'기록장 쪽 생김',
-  idle_start:'멈춤(20초 넘게 입력 없음)', idle_end:'다시 움직임', hidden:'화면 벗어남(다른 창)', visible:'화면 돌아옴', sound_toggle:'소리 켬/끔',
+  idle_start:'멈춤(20초 넘게 입력 없음)', idle_end:'다시 움직임', hidden:'화면 벗어남(다른 창)', visible:'화면 돌아옴', sound_toggle:'소리 켬/끔', plant_get:'식물 보관함에 식물 들어옴', plant_view:'보관함 식물 살펴봄',
   restart_ask:'처음부터 누름', restart_cancel:'처음부터 취소', restart:'처음부터 다시 시작', researcher_open:'연구자 화면 열기', export:'내보내기', new_student:'새 학생' };
-const KEY = { who:'누가', text:'내용', target:'대상', zone:'구역', from:'이전', room:'방', choice:'고른 답', prev:'바꾸기 전', pot:'화분', var:'조건', to:'바꾼 값',
+const KEY = { plant:'식물', who:'누가', text:'내용', target:'대상', zone:'구역', from:'이전', room:'방', choice:'고른 답', prev:'바꾸기 전', pot:'화분', var:'조건', to:'바꾼 값',
   what:'무엇', page:'쪽', ms:'걸린 ms', on:'켜짐', off:'꺼짐', context:'상황', n:'몇 번째', ai:'AI', item:'장면', answerText:'답', reason:'까닭', auto:'자동 점수', first:'처음', pages:'쪽' };
 const STEP_KO = st => !st ? '' : st === 'meetTeacher' ? '원장님 만나기' : st === 'done' ? '끝' : st === 'end' ? '원장님께 알리기' : String(st).toUpperCase();
 const SKIP = { t:1, at:1, type:1, step:1, item:1, name:1, sid:1, ua:1, game:1, screen:1, touch:1, grade:1, cls:1, num:1, pots:1, varied:1, matchesAI:1, reasonEdits:1, needsRating:1, rule:1, adopted:1 };

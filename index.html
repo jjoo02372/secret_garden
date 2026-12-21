@@ -18,9 +18,37 @@ h1,h2,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
 
 /* 상단 */
 #top{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:12px;pointer-events:none}
-#quest{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 14px 9px;max-width:min(420px,60vw)}
-#quest small{display:block;color:var(--glow);font-size:13px}
-#quest b{font-family:Jua,sans-serif;font-weight:400;font-size:18px}
+#quest{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:0 0 10px;min-width:260px;max-width:min(420px,60vw);overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#quest.pop{animation:qpop .45s ease-out}
+@keyframes qpop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:none}}
+.todoHead{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#5cc98a;color:#0d2a1c;padding:7px 12px}
+.todoHead b{font-size:19px}
+.todoHead em{font-style:normal;font-family:Jua,sans-serif;font-size:13px;background:rgba(255,255,255,.45);border-radius:12px;padding:2px 10px;white-space:nowrap}
+#todoList{list-style:none;margin:0;padding:6px 12px 0}
+#todoList li{display:flex;align-items:center;gap:9px;padding:5px 0;font-family:Jua,sans-serif;font-size:16px;color:#c9d2ea;max-height:60px;transition:opacity .45s,max-height .45s,padding .45s}
+#todoList li i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #8fa0c8;position:relative;transition:background .25s,border-color .25s}
+#todoList li.now{color:var(--ink);font-size:17px}
+#todoList li.now i{border-color:var(--sun)}
+#todoList li.done{color:#8a96b4;text-decoration:line-through}
+#todoList li.done i{background:#5cc98a;border-color:#5cc98a}
+#todoList li.done i::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#0d2a1c;font-size:15px;font-weight:700;animation:qpop .35s}
+#todoList li.gone{opacity:0;max-height:0;padding:0}
+#todoList li.new{animation:tin .4s ease-out both}
+@keyframes tin{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+#quest #questWhere{padding:2px 12px 0 41px;margin:0}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#plantBox{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:6px 12px;z-index:3;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#plantBox>b{font-size:15px;color:var(--glow);white-space:nowrap}
+#plantSlots{display:flex;gap:8px}
+.pslot{width:58px;height:58px;border-radius:50%;border:2px solid #5cc98a;background:rgba(92,201,138,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;line-height:1}
+.pslot span{font-size:24px}
+.pslot small{font-family:Jua,sans-serif;font-size:11px;margin-top:2px;white-space:nowrap}
+.pslot.empty{border:2px dashed #5a6890;background:transparent;color:#5a6890}
+.pslot.got{animation:pgot 1s ease-out}
+@keyframes pgot{0%{transform:scale(.3)}50%{transform:scale(1.25)}100%{transform:none}}
+.pslot:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#dlg{z-index:20}
+@media (max-width:640px){.pslot{width:46px;height:46px}.pslot span{font-size:19px}#plantBox>b{display:none}}
 #tools{display:flex;gap:8px;pointer-events:auto}
 .tbtn{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--panel)}
 .tbtn svg{width:22px;height:22px}
@@ -272,7 +300,7 @@ table.nt td:has(.vbtn){padding:3px}
 <div id="labels"></div>
 
 <div id="top" class="hidden">
-  <div id="quest"><small>지금 할 일</small><b id="questText">원장님께 인사하기</b><span id="questWhere"></span></div>
+  <div id="quest" aria-live="polite"><div class="todoHead"><b class="jua">📋 할 일</b><em id="todoBadge">시작</em></div><ul id="todoList"></ul><span id="questWhere"></span><b id="questText" class="sr"></b></div>
   <div id="predBadge" class="hidden"><small>AI 로봇</small><span><i></i><b></b></span></div>
   <div id="tools">
     <button class="tbtn" id="noteBtn" aria-label="식물원 기록장 열기 (N)">
@@ -294,6 +322,7 @@ table.nt td:has(.vbtn){padding:3px}
   <div id="dlgNext">Space / 눌러서 계속 ▸</div>
 </div>
 
+<div id="plantBox" class="hidden" aria-label="식물 보관함"><b class="jua">식물 보관함</b><div id="plantSlots"></div></div>
 <div id="toast" class="hidden"></div>
 
 <div id="task" class="hidden" role="dialog" aria-modal="true"><div class="tbox"><button class="close" id="taskX" aria-hidden="true" tabindex="-1" style="display:none"></button><div id="taskHead"></div><div class="paper" id="taskBody"></div><div id="taskFoot"></div></div></div>

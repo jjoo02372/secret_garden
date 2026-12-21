@@ -10,7 +10,7 @@ const VERSION = { blue:{best:'red', third:'yellow'}, red:{best:'yellow', third:'
 
 let S = { name:'', started:false, step:'meetTeacher', predict:null, met:{}, pos:{x:0,z:7}, room:'garden', t0:0, log:[], pages:[], page:'mission', cells:{}, data:{}, answers:{}, tasks:{} };
 const G = window.G = {};
-const VER = 'v1.1-deploy (2026-12-21)';
+const VER = 'v1.2-todo (2026-12-21)';
 Object.defineProperty(G, 'S', { get: () => S });
 const now = () => S.t0 ? Math.round(performance.now() - S.t0 + (S.elapsedBefore||0)) : 0;
 // 모든 기록에 시간(t: 시작 후 ms), 실제 시각, 그때의 진행 단계와 열려 있던 문항을 붙인다
@@ -460,7 +460,61 @@ dlg.addEventListener('click', () => next());
 /* ---------- 진행 (1단계 범위) ---------- */
 const QUEST = { meetTeacher: '원장실에서 원장님 만나기' };
 function setStep(step) { S.step = step; log('step', { step }); refreshQuest(); }
-function refreshQuest() { const q = QUEST[S.step] ?? (S.step === 'done' ? '정원을 둘러보며 내가 키운 식물을 살펴보세요' : G.flow?.questText() ?? ''); $('questText').textContent = typeof q === 'function' ? q() : q; }
+function refreshQuest() { const q = QUEST[S.step] ?? (S.step === 'done' ? '정원을 둘러보며 내가 키운 식물을 살펴보세요' : G.flow?.questText() ?? ''); $('questText').textContent = typeof q === 'function' ? q() : q; renderTodo(); }
+
+/* 할 일 목록: 미션마다 새 목록이 생기고, 끝낸 일은 체크된 뒤 사라진다 */
+const MISSION_NAME = { 1:'실험 꾸미기', 2:'실험 결과 보기', 3:'정원 꾸미기', 4:'발표회 준비' };
+function todoGroup() {
+  if (S.step === 'done') return { key:'done', badge:'자유 시간', items:[{ id:'done', text:'정원에서 내가 키운 식물 살펴보기' }] };
+  if (QUEST[S.step]) return { key:S.step, badge:'시작', items:[{ id:S.step, text:QUEST[S.step] }] };
+  const steps = G.flow?.STEPS || [], cur = steps.find(x => x.id === S.step);
+  if (!cur) return null;
+  if (!cur.mission) return { key:cur.id, badge:'마무리', items:[{ id:cur.id, text:cur.quest }] };
+  return { key:'m' + cur.mission, badge:`미션 ${cur.mission} · ${MISSION_NAME[cur.mission]}`, items:steps.filter(x => x.mission === cur.mission).map(x => ({ id:x.id, text:x.quest })) };
+}
+let todoKey = null, todoTimer = 0;
+function todoLi(it) { const li = document.createElement('li'); li.dataset.id = it.id; li.innerHTML = '<i aria-hidden="true"></i><span></span>'; li.querySelector('span').textContent = it.text; return li; }
+function todoCheck(li) { if (li.classList.contains('done')) return; li.classList.add('done'); li.setAttribute('aria-label', li.textContent + ' (완료)'); setTimeout(() => li.classList.add('gone'), 1100); setTimeout(() => li.remove(), 1600); }
+function renderTodo() {
+  const g = todoGroup(), list = $('todoList'); if (!g || !list) return;
+  const idx = g.items.findIndex(x => x.id === S.step);
+  const mark = () => list.querySelectorAll('li').forEach(li => { const i = g.items.findIndex(x => x.id === li.dataset.id); li.classList.toggle('now', i === idx); if (i > -1 && i < idx) todoCheck(li); });
+  if (g.key === todoKey) { mark(); return; }
+  const first = todoKey === null; todoKey = g.key; clearTimeout(todoTimer);
+  list.querySelectorAll('li').forEach(todoCheck);               // 이전 미션 할 일은 모두 체크하고 사라짐
+  todoTimer = setTimeout(() => {
+    list.innerHTML = ''; $('todoBadge').textContent = g.badge;
+    g.items.forEach((it, i) => { if (i < idx) return; const li = todoLi(it); li.classList.add('new'); li.style.animationDelay = `${(i - Math.max(idx, 0)) * 120}ms`; list.appendChild(li); });
+    mark(); $('quest').classList.remove('pop'); void $('quest').offsetWidth; $('quest').classList.add('pop');
+  }, first ? 0 : 1300);
+}
+
+/* 식물 보관함: 식물 키우기에 성공할 때마다 하나씩 들어온다 */
+const PLANT_BOX = [
+  { id:'moonbean', name:'달빛콩', icon:'🌱', after:'s6', desc:'실험실 화분에서 키워 결과까지 확인한 달빛콩이에요.' },
+  { id:'mossstar', name:'이끼별', icon:'🌿', after:'s8', desc:'정원에 자리를 정해 심은 이끼별이에요.' },
+  { id:'droplet',  name:'물방울초', icon:'🪴', after:'s9', desc:'정원에 자리를 정해 심은 물방울초예요.' },
+  { id:'starflower', name:'별꽃', icon:'🌼', after:'s11', desc:'발표회장에 새로 들어온 상자에서 살펴본 별꽃이에요.' },
+];
+function renderPlantBox(newId) {
+  const box = $('plantSlots'); if (!box) return; S.plants = S.plants || [];
+  box.innerHTML = '';
+  PLANT_BOX.forEach(p => {
+    const has = S.plants.includes(p.id), b = document.createElement('button');
+    b.className = 'pslot' + (has ? '' : ' empty') + (p.id === newId ? ' got' : '');
+    b.innerHTML = `<span>${has ? p.icon : '?'}</span><small>${has ? p.name : '???'}</small>`;
+    b.setAttribute('aria-label', has ? `${p.name} 보기` : '아직 키우지 않은 식물');
+    b.addEventListener('click', () => { G.sfx?.('button'); if (!has) { toast('아직 비어 있어요. 미션을 하며 식물을 키워 보세요!'); return; } log('plant_view', { plant:p.name }); toast(`${p.icon} ${p.name}: ${p.desc}`); });
+    box.appendChild(b);
+  });
+  $('plantBox').classList.toggle('hidden', !S.started);
+}
+function plantAfter(stepId) {
+  const p = PLANT_BOX.find(x => x.after === stepId); S.plants = S.plants || [];
+  if (!p || S.plants.includes(p.id)) return;
+  S.plants.push(p.id); log('plant_get', { plant:p.name }); renderPlantBox(p.id);
+  setTimeout(() => { G.sfx?.('robot'); toast(`${p.icon} ${p.name} 키우기 성공! 식물 보관함에 넣었어요.`); }, 900);
+}
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); t.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.opacity = 0; setTimeout(() => t.classList.add('hidden'), 300); }, 2600); }
 
 const D = NPCS;
@@ -781,7 +835,7 @@ startBtn.addEventListener('click', () => {
 });
 function begin(fresh) {
   $('start').classList.add('hidden'); $('top').classList.remove('hidden');
-  player.position.set(S.pos.x, 0, S.pos.z); S.room = roomOf(S.pos.x); updateCamera(0, true); refreshQuest(); refreshBadge();
+  player.position.set(S.pos.x, 0, S.pos.z); S.room = roomOf(S.pos.x); updateCamera(0, true); refreshQuest(); refreshBadge(); renderPlantBox();
   if (fresh) { G.note.unlock('mission'); say([{ text:'학교 뒤뜰의 오래된 유리 온실이에요. 원장님이 원장실에서 기다리고 있어요.' }, { text:'머리 위 노란 화살표가 갈 곳을 알려 줘요. 빛나는 발판을 밟으면 문 안으로 들어가요.' }]); }
   if (S.robotJoined) G.robot.join(true);
   if (S.finished) { G.finale(null, true); $('ending').classList.add('hidden'); }
@@ -796,7 +850,7 @@ document.fonts?.ready.then(paintSigns); paintSigns();
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
 // 개발·검토용: 콘솔에서 상태와 로그 확인
-Object.assign(G, { refreshBadge, ROOMS, VER, log, toast, say, SOILS, VERSION, refreshQuest, setStep, get name() { return S.name; } });
+Object.assign(G, { plantAfter, renderPlantBox, refreshBadge, ROOMS, VER, log, toast, say, SOILS, VERSION, refreshQuest, setStep, get name() { return S.name; } });
 window.__garden = { get state() { return S; }, log, at:id=>{ const it=interactables.find(i=>i.id===id); return [it.x,it.z]; }, tp:(x,z)=>{ player.position.set(x,0,z); S.room = roomOf(x); updateCamera(0,true); } };
 requestAnimationFrame(frame);
 }
