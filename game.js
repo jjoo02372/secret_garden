@@ -10,7 +10,7 @@ const VERSION = { blue:{best:'red', third:'yellow'}, red:{best:'yellow', third:'
 
 let S = { name:'', started:false, step:'meetTeacher', predict:null, met:{}, pos:{x:0,z:7}, room:'garden', t0:0, log:[], pages:[], page:'mission', cells:{}, data:{}, answers:{}, tasks:{} };
 const G = window.G = {};
-const VER = 'v1.5.1-aiuse (2026-12-22)';
+const VER = 'v1.5.2-read (2026-12-22)';
 Object.defineProperty(G, 'S', { get: () => S });
 const now = () => S.t0 ? Math.round(performance.now() - S.t0 + (S.elapsedBefore||0)) : 0;
 // 모든 기록에 시간(t: 시작 후 ms), 실제 시각, 그때의 진행 단계와 열려 있던 문항을 붙인다
@@ -441,11 +441,18 @@ function next() {
   const text = cur.text.replace(/\{name\}/g, S.name); let i = 0;
   dlgText.textContent = '';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let since = 4;   // 대화창 글이 나올 때마다 '또독': 첫 글자부터, 4글자마다 (빈칸이면 다음 글자로 미룸)
-  typing = { text, timer: setInterval(() => { i += 1; dlgText.textContent = text.slice(0, i); since++; if (since >= 4 && text[i - 1] !== ' ') { since = 0; G.sfxTick?.(); } if (i >= text.length) finishTyping(); }, reduce ? 1 : 28) };
+  // 글자는 초등학생이 읽는 속도로 한 글자씩(약 0.12초), 쉼표·마침표 뒤에는 잠깐 쉼. 글자가 나올 때마다 '또독'
+  const CHAR_MS = 120, PAUSE = { ',':220, '.':380, '!':380, '?':380, '…':380 };
+  const step = () => {
+    i += 1; const ch = text[i - 1]; dlgText.textContent = text.slice(0, i);
+    if (ch && !/[\s.,!?…~'"“”‘’()]/.test(ch)) G.sfxTick?.();
+    if (i >= text.length) { finishTyping(); return; }
+    typing.timer = setTimeout(step, reduce ? 1 : CHAR_MS + (PAUSE[ch] || 0));
+  };
+  typing = { text, timer: setTimeout(step, reduce ? 1 : 60) };
 }
 function finishTyping() {
-  clearInterval(typing.timer); dlgText.textContent = typing.text; typing = null;
+  clearTimeout(typing.timer); dlgText.textContent = typing.text; typing = null;
   if (cur && cur.choices) {
     cur.choices.forEach((c, k) => {
       const b = document.createElement('button'); b.className = 'choice'; b.id = 'choice' + k;
