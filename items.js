@@ -361,6 +361,7 @@ G.fade = (text, then) => {
 $('endOk')?.addEventListener('click', () => { $('ending').classList.add('hidden'); G.log('ending_close'); });
 // 엔딩 축하: 큰 글씨 + 폭죽 + 꽃가루 + 빵빠레
 function celebrate() {
+  if (G.S.celebrated) return; G.S.celebrated = true;   // 엔딩 때 저절로 한 번만
   G.log('celebrate');
   G.fanfare?.();
   const big = document.createElement('div'); big.id = 'bigWin'; big.innerHTML = '<b class="jua">🎉 모든 미션 완료! 🎉</b><span class="jua">비밀의 식물원이 완성되었어요</span>'; document.body.appendChild(big);
@@ -387,7 +388,6 @@ function celebrate() {
   requestAnimationFrame(step);
 }
 G.celebrate = celebrate;
-$('endFx')?.addEventListener('click', () => { G.log('celebrate_again'); celebrate(); });
 G.ending = () => { G.finale(() => { celebrate(); setTimeout(() => { $('ending').classList.remove('hidden'); G.sfx?.('mission'); }, 4600); }); };
 
 if (location.hash === '#review') {

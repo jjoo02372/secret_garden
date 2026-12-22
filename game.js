@@ -10,7 +10,7 @@ const VERSION = { blue:{best:'red', third:'yellow'}, red:{best:'yellow', third:'
 
 let S = { name:'', started:false, step:'meetTeacher', predict:null, met:{}, pos:{x:0,z:7}, room:'garden', t0:0, log:[], pages:[], page:'mission', cells:{}, data:{}, answers:{}, tasks:{} };
 const G = window.G = {};
-const VER = 'v1.4-ab (2026-12-22)';
+const VER = 'v1.4.1-ab (2026-12-22)';
 Object.defineProperty(G, 'S', { get: () => S });
 const now = () => S.t0 ? Math.round(performance.now() - S.t0 + (S.elapsedBefore||0)) : 0;
 // 모든 기록에 시간(t: 시작 후 ms), 실제 시각, 그때의 진행 단계와 열려 있던 문항을 붙인다

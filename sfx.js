@@ -46,11 +46,14 @@ btn.addEventListener('click', () => { wake(); on = !on; localStorage.setItem('se
 G.soundOn = () => on;
 
 // 엔딩 빵빠레: 나팔 소리를 합성 (도-미-솔-높은 도, 그리고 화음)
+// 빵빠레는 합성음이라 그대로 두면 다른 효과음보다 훨씬 크다 → 다른 효과음과 비슷한 크기로 줄임
+let fan = null;
+const fanBus = () => { if (!fan) { fan = ctx.createGain(); fan.gain.value = .15; fan.connect(master); } return fan; };
 function horn(f, t, d, v = .22) {
   const o = ctx.createOscillator(), o2 = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
   o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = f; o2.frequency.value = f * 1.003; lp.type = 'lowpass'; lp.frequency.value = 2400;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .03); g.gain.setValueAtTime(v * .85, t + d - .06); g.gain.linearRampToValueAtTime(0, t + d);
-  o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(master); o.start(t); o2.start(t); o.stop(t + d + .02); o2.stop(t + d + .02);
+  o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(fanBus()); o.start(t); o2.start(t); o.stop(t + d + .02); o2.stop(t + d + .02);
 }
 G.fanfare = () => {
   if (!ctx || !on) return; if (ctx.state === 'suspended') ctx.resume();
@@ -59,7 +62,7 @@ G.fanfare = () => {
   horn(783.99, t + .82, .12); horn(1046.5, t + .96, 1.1, .2); horn(659.25, t + .96, 1.1, .12); horn(523.25, t + .96, 1.1, .12);
 };
 // 폭죽 '펑' (잡음을 짧게)
-G.boom = (vol = .25) => {
+G.boom = (vol = .2) => {
   if (!ctx || !on) return;
   const n = ctx.sampleRate * .5, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
