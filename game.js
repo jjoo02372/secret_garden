@@ -10,7 +10,7 @@ const VERSION = { blue:{best:'red', third:'yellow'}, red:{best:'yellow', third:'
 
 let S = { name:'', started:false, step:'meetTeacher', predict:null, met:{}, pos:{x:0,z:7}, room:'garden', t0:0, log:[], pages:[], page:'mission', cells:{}, data:{}, answers:{}, tasks:{} };
 const G = window.G = {};
-const VER = 'v1.5-aiuse (2026-12-22)';
+const VER = 'v1.5.1-aiuse (2026-12-22)';
 Object.defineProperty(G, 'S', { get: () => S });
 const now = () => S.t0 ? Math.round(performance.now() - S.t0 + (S.elapsedBefore||0)) : 0;
 // 모든 기록에 시간(t: 시작 후 ms), 실제 시각, 그때의 진행 단계와 열려 있던 문항을 붙인다
@@ -870,10 +870,13 @@ const filled = () => filled1() && !!(picks.gender && picks.sci && picks.ai);
 // 입장 화면 두 쪽: 1쪽 학년·반·번호·이름 → 2쪽 성별·과학 실력·AI 사용 경험
 const nextBtn = $('nextBtn'), backBtn = $('backBtn');
 const showStep = n => { $('step1').classList.toggle('hidden', n !== 1); $('step2').classList.toggle('hidden', n !== 2); };
-nextBtn.addEventListener('click', () => { if (filled1()) { showStep(2); startBtn.disabled = !filled(); } });
+// '다음'은 늘 누를 수 있게 두고, 누를 때 빈칸을 확인한다 (한글 입력 조합 중이거나 브라우저마다 input 이벤트가 늦어도 막히지 않게)
+const err1 = msg => { const e = $('err'); if (e) e.textContent = msg; };
+nextBtn.addEventListener('click', () => { if (filled1()) { err1(''); showStep(2); startBtn.disabled = !filled(); } else err1('학년, 반, 번호, 이름을 모두 써 주세요.'); });
 backBtn.addEventListener('click', () => showStep(1));
 for (const el of [...whoIns, nameIn]) {
-  el.addEventListener('input', () => { if (el !== nameIn) el.value = el.value.replace(/\D/g, ''); nextBtn.disabled = !filled1(); startBtn.disabled = !filled(); });
+  const upd = () => { if (el !== nameIn) el.value = el.value.replace(/\D/g, ''); nextBtn.classList.toggle('ready', filled1()); startBtn.disabled = !filled(); };
+  for (const ev of ['input', 'keyup', 'change', 'compositionend']) el.addEventListener(ev, upd);
   el.addEventListener('keydown', e => { if (e.key === 'Enter' && filled1()) nextBtn.click(); });
 }
 startBtn.addEventListener('click', () => {

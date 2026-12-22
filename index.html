@@ -93,7 +93,7 @@ h1,h2,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
 #startBtn:disabled{opacity:.45;cursor:default}
 .stepNo{margin:0 0 10px!important;font-family:Jua,sans-serif;font-size:16px;color:var(--glow)!important}
 .startNav{margin-top:12px;width:100%;height:54px;border-radius:16px;border:0;background:var(--glow);color:#0d2a24;font-family:Jua,sans-serif;font-size:22px}
-.startNav:disabled{opacity:.45;cursor:default}
+#nextBtn:not(.ready){opacity:.6}
 .startNav.ghost{background:rgba(255,255,255,.12);color:#fff}
 .navRow{display:grid;grid-template-columns:1fr 2fr;gap:8px}
 .navRow #startBtn{margin-top:12px}
@@ -393,7 +393,7 @@ table.nt td:has(.vbtn){padding:3px}
         <label>번호<input id="numIn" inputmode="numeric" maxlength="2" autocomplete="off"></label>
       </div>
       <input id="nameIn" maxlength="12" placeholder="이름을 써 주세요" autocomplete="off" aria-label="이름">
-      <button id="nextBtn" class="startNav" disabled>다음 ▶</button>
+      <button id="nextBtn" class="startNav">다음 ▶</button>
     </div>
     <div id="step2" class="hidden">
       <p class="stepNo">2 / 2 · 조금만 더 알려 주세요</p>
@@ -412,13 +412,13 @@ table.nt td:has(.vbtn){padding:3px}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="game.js"></script>
-<script src="sfx.js"></script>
-<script src="notebook.js"></script>
-<script src="items.js"></script>
-<script src="researcher.js"></script>
-<script src="export.js"></script>
-<script src="config.js"></script>
-<script src="net.js"></script>
+<script src="game.js?v=1.5.1"></script>
+<script src="sfx.js?v=1.5.1"></script>
+<script src="notebook.js?v=1.5.1"></script>
+<script src="items.js?v=1.5.1"></script>
+<script src="researcher.js?v=1.5.1"></script>
+<script src="export.js?v=1.5.1"></script>
+<script src="config.js?v=1.5.1"></script>
+<script src="net.js?v=1.5.1"></script>
 </body>
 </html>
