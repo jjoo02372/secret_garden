@@ -115,7 +115,7 @@ function rows() {
   }).filter(r => !q || String(r.student).includes(q) || String(r.name).includes(q))
     .sort((a, b) => { if (dflt) return (+a.grade - +b.grade) || (+a.cls - +b.cls) || (+a.num - +b.num) || String(a.name).localeCompare(String(b.name), 'ko'); const x = a[sortKey], y = b[sortKey]; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'ko', { numeric:true })) * sortDir; });
 }
-const COLS = [['grade','학년'],['cls','반'],['num','번호'],['name','이름'],['gender','성별'],['sci','과학 수준'],['state','상태'],['answered','답한 장면'],['total','점수 합'],['pending','사람 채점'],['aiRequests','AI 묻기'],['aiAdopt','AI 제안 채택'],['verifies','검증'],['infoViews','자료 보기'],['choiceChanges','판단 바꿈'],['totalSec','걸린 시간'],['updatedAt','마지막 기록']];
+const COLS = [['grade','학년'],['cls','반'],['num','번호'],['name','이름'],['gender','성별'],['sci','과학 수준'],['aiUse','AI 사용'],['state','상태'],['answered','답한 장면'],['total','점수 합'],['pending','사람 채점'],['aiRequests','AI 묻기'],['aiAdopt','AI 제안 채택'],['verifies','검증'],['infoViews','자료 보기'],['choiceChanges','판단 바꿈'],['totalSec','걸린 시간'],['updatedAt','마지막 기록']];
 function render() {
   const R = rows(), all = DATA.sessions;
   const fin = all.filter(s => s.finished === true || s.finished === 'TRUE').length;
@@ -149,8 +149,8 @@ function download(name, head, rows) {
 const URL_ = window.URL;
 $('csvS').addEventListener('click', () => {
   const R = rows(); download(`식물원_학생별_${new Date().toISOString().slice(0, 10)}.csv`,
-    ['grade', 'class', 'num', 'name', 'gender', 'sci_level', 'sid', 'finished', 'answered', 'score_total', 'needs_rating', 'ai_requests', 'ai_adopt', 'verifies', 'info_views', 'choice_changes', 'total_sec', ...SCENES],
-    R.map(r => [r.grade, r.cls, r.num, r.name, r.gender, r.sci, r.sid, r.finished, r.answered, r.total, r.pending, r.aiRequests, r.aiAdopt, r.verifies, r.infoViews, r.choiceChanges, r.totalSec, ...SCENES.map(s => r.by[s] ? scoreOf(r.by[s]) ?? '?' : '')]));
+    ['grade', 'class', 'num', 'name', 'gender', 'sci_level', 'ai_use', 'sid', 'finished', 'answered', 'score_total', 'needs_rating', 'ai_requests', 'ai_adopt', 'verifies', 'info_views', 'choice_changes', 'total_sec', ...SCENES],
+    R.map(r => [r.grade, r.cls, r.num, r.name, r.gender, r.sci, r.aiUse, r.sid, r.finished, r.answered, r.total, r.pending, r.aiRequests, r.aiAdopt, r.verifies, r.infoViews, r.choiceChanges, r.totalSec, ...SCENES.map(s => r.by[s] ? scoreOf(r.by[s]) ?? '?' : '')]));
 });
 $('csvI').addEventListener('click', () => {
   const H = Object.keys(DATA.items[0] || { student:'' });

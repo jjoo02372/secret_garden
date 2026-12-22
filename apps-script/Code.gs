@@ -21,7 +21,7 @@ const SCENES = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','s12'];
 const S_UP = SCENES.map(s => s.toUpperCase());
 const HEAD = {
   '학생별': ['학년', '반', '번호', '이름', '성별', '과학 수준(스스로)', '상태', '답한 장면', '자동 점수 합', '사람 채점 남음', ...S_UP,
-            'AI 묻기', 'AI 제안 채택', '검증', '자료 보기', '판단 바꿈', '걸린 시간(분)', '시작', '마지막 기록', '게임 버전', '화면', 'sid'],
+            'AI 묻기', 'AI 제안 채택', '검증', '자료 보기', '판단 바꿈', '걸린 시간(분)', '시작', '마지막 기록', '게임 버전', '화면', 'sid', 'AI 사용 경험'],
   '답과 까닭': ['학년', '반', '번호', '이름', ...[].concat(...S_UP.map(s => [s + ' 답', s + ' 까닭', s + ' 자동', s + ' 사람'])), 'sid'],
   '원자료_장면': ['받은 시각', 'sid', '학년', '반', '번호', '이름', '장면', 'AI', '내용', '답', '까닭', '자동 점수', '사람 채점 필요', '채점 기준',
              '걸린 ms', '첫 행동 ms', '행동 수', 'AI 묻기', 'AI 채택', '검증', '자료 보기', '판단 바꿈', '기록장 열기', '멈춤 ms', '화면 숨김', '제출 시각', 'raw'],
@@ -46,6 +46,13 @@ function sheet_(name) {
     sh = ss.insertSheet(name, Object.keys(HEAD).indexOf(name));
     sh.getRange(1, 1, 1, HEAD[name].length).setValues([HEAD[name]]).setFontWeight('bold').setBackground('#e6f2ec');
     sh.setFrozenRows(1); sh.setFrozenColumns(4);
+  } else {
+    // 칸을 맨 끝에 새로 붙였을 때(예: 'AI 사용 경험'): 이미 있는 탭의 제목 줄 끝에도 붙여 준다. 앞 칸은 건드리지 않음
+    const want = HEAD[name], have = sh.getLastColumn();
+    if (have < want.length) {
+      const cur = sh.getRange(1, 1, 1, Math.max(have, 1)).getDisplayValues()[0];
+      if (cur.every((v, i) => v === want[i])) sh.getRange(1, have + 1, 1, want.length - have).setValues([want.slice(have)]).setFontWeight('bold').setBackground('#e6f2ec');
+    }
   }
   return sh;
 }
@@ -65,7 +72,7 @@ const ACT = { start:'게임 시작', resume:'이어서 하기', line:'대화 읽
   reason_input:'까닭 쓰기 시작', cell_open:'기록장 칸 열기', note_open:'기록장 열기', note_close:'기록장 닫기', page_view:'기록장 쪽 넘김', page_leave:'기록장 쪽 떠남', page_unlock:'기록장 쪽 생김',
   idle_start:'멈춤(20초 넘게 입력 없음)', idle_end:'다시 움직임', hidden:'화면 벗어남(다른 창)', visible:'화면 돌아옴', sound_toggle:'소리 켬/끔', plant_get:'식물 보관함에 식물 들어옴', plant_view:'보관함 식물 살펴봄', celebrate:'엔딩 축하(폭죽)', celebrate_again:'폭죽 다시 보기',
   restart_ask:'처음부터 누름', restart_cancel:'처음부터 취소', restart:'처음부터 다시 시작', researcher_open:'연구자 화면 열기', export:'내보내기', new_student:'새 학생' };
-const KEY = { gender:'성별', sciLevel:'과학 수준', plant:'식물', who:'누가', text:'내용', target:'대상', zone:'구역', from:'이전', room:'방', choice:'고른 답', prev:'바꾸기 전', pot:'화분', var:'조건', to:'바꾼 값',
+const KEY = { aiUse:'AI 사용 경험', form:'문항 형', gender:'성별', sciLevel:'과학 수준', plant:'식물', who:'누가', text:'내용', target:'대상', zone:'구역', from:'이전', room:'방', choice:'고른 답', prev:'바꾸기 전', pot:'화분', var:'조건', to:'바꾼 값',
   what:'무엇', page:'쪽', ms:'걸린 ms', on:'켜짐', off:'꺼짐', context:'상황', n:'몇 번째', ai:'AI', item:'장면', answerText:'답', reason:'까닭', auto:'자동 점수', first:'처음', pages:'쪽' };
 const STEP_KO = st => !st ? '' : st === 'meetTeacher' ? '원장님 만나기' : st === 'done' ? '끝' : st === 'end' ? '원장님께 알리기' : String(st).toUpperCase();
 const SKIP = { t:1, at:1, type:1, step:1, item:1, name:1, sid:1, ua:1, game:1, screen:1, touch:1, grade:1, cls:1, num:1, pots:1, varied:1, matchesAI:1, reasonEdits:1, needsRating:1, rule:1, adopted:1 };
@@ -98,7 +105,7 @@ function doPost(e) {
       const row = [...who_(d), d.gender || '', d.sciLevel || '', d.finished ? '끝냄' : '진행 중', d.answered, d.autoTotal, d.needsRating,
         ...SCENES.map(s => s in sc ? (nd[s] ? '채점' : sc[s]) : ''),
         d.aiRequests, d.aiAdopt, d.verifies, d.infoViews, d.choiceChanges, Math.round((d.totalSec || 0) / 6) / 10,
-        kst_(d.startedAt), kst_(d.updatedAt), d.game, d.screen, d.sid];
+        kst_(d.startedAt), kst_(d.updatedAt), d.game, d.screen, d.sid, d.aiUse || ''];
       sh.getRange(at.row, 1, 1, row.length).setValues([row]);
       if (at.isNew) sortByStudent_(sh);
     } else if (d.kind === 'item') {
@@ -139,7 +146,7 @@ function doGet(e) {
   const students = read('학생별'), wide = read('답과 까닭'), raw = read('원자료_장면');
   const human = {};
   wide.forEach(r => SCENES.forEach(s => { const v = r[s.toUpperCase() + ' 사람']; if (v !== '') human[r.sid + '|' + s] = v; }));
-  const sessions = students.map(r => ({ sid: r.sid, grade: r['학년'], cls: r['반'], num: r['번호'], name: r['이름'], gender: r['성별'], sci: r['과학 수준(스스로)'],
+  const sessions = students.map(r => ({ sid: r.sid, grade: r['학년'], cls: r['반'], num: r['번호'], name: r['이름'], gender: r['성별'], sci: r['과학 수준(스스로)'], aiUse: r['AI 사용 경험'],
     student: `${r['학년']}학년 ${r['반']}반 ${r['번호']}번 ${r['이름']}`, finished: r['상태'] === '끝냄', answered: +r['답한 장면'] || 0,
     aiRequests: +r['AI 묻기'] || 0, aiAdopt: +r['AI 제안 채택'] || 0, verifies: +r['검증'] || 0, infoViews: +r['자료 보기'] || 0, choiceChanges: +r['판단 바꿈'] || 0,
     totalSec: Math.round((+r['걸린 시간(분)'] || 0) * 60), updatedAt: r['마지막 기록'] ? r['마지막 기록'].replace(' ', 'T') + '+09:00' : '', startedAt: r['시작'] }));

@@ -40,7 +40,7 @@ function draw() {
   body.innerHTML = expStrip(cur.id) + aiBubble(cur, cur.st) + cur.render(cur.st);
   body.querySelectorAll('.lightbtn').forEach(b => { if (b.dataset.k !== 'adopt') b.classList.add('info'); if (cur.st.seen?.[b.dataset.k]) b.classList.add('seen'); });
   const btns = cur.buttons ? cur.buttons(cur.st) : [{ k:'submit', label:'다 했어요' }];
-  foot.innerHTML = `<button class="tb ghost" data-k="note">기록장 보기</button>${cur.ai ? `<button class="tb ghost" data-k="ask">🤖 ${ROBOT}에게 묻기</button>` : ''}<span style="flex:1"></span>${btns.map(b => `<button class="tb${b.ghost ? ' ghost' : ''}" data-k="${b.k}" ${b.off ? 'disabled' : ''}>${esc(b.label)}</button>`).join('')}`;
+  foot.innerHTML = `<button class="tb ghost" data-k="note">기록장 보기</button>${cur.ai ? `<button class="tb ghost askbtn" data-k="ask">🤖 ${ROBOT}에게 묻기</button>` : ''}<span style="flex:1"></span>${btns.map(b => `<button class="tb${b.ghost ? ' ghost' : ''}" data-k="${b.k}" ${b.off ? 'disabled' : ''}>${esc(b.label)}</button>`).join('')}`;
   cur.mount && cur.mount(cur.st);
 }
 function redraw() { const y = body.scrollTop, a = document.activeElement?.id; draw(); body.scrollTop = y; if (a && $(a)) { const el = $(a); el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }

@@ -10,7 +10,7 @@ const VERSION = { blue:{best:'red', third:'yellow'}, red:{best:'yellow', third:'
 
 let S = { name:'', started:false, step:'meetTeacher', predict:null, met:{}, pos:{x:0,z:7}, room:'garden', t0:0, log:[], pages:[], page:'mission', cells:{}, data:{}, answers:{}, tasks:{} };
 const G = window.G = {};
-const VER = 'v1.4.1-ab (2026-12-22)';
+const VER = 'v1.5-aiuse (2026-12-22)';
 Object.defineProperty(G, 'S', { get: () => S });
 const now = () => S.t0 ? Math.round(performance.now() - S.t0 + (S.elapsedBefore||0)) : 0;
 // 모든 기록에 시간(t: 시작 후 ms), 실제 시각, 그때의 진행 단계와 열려 있던 문항을 붙인다
@@ -863,19 +863,25 @@ const nameIn = $('nameIn'), startBtn = $('startBtn');
 // 학년·반·번호·이름을 모두 써야 시작 (숫자 칸은 숫자만)
 const whoIns = ['gradeIn', 'classIn', 'numIn'].map($).filter(Boolean);
 const picks = {};
-document.querySelectorAll('.pick button').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => {
-  picks[b.dataset.g] = b.dataset.v; document.querySelectorAll(`.pick button[data-g="${b.dataset.g}"]`).forEach(x => x.setAttribute('aria-pressed', String(x === b))); startBtn.disabled = !filled(); }); });
-const filled = () => !!nameIn.value.trim() && whoIns.every(i => i.value.trim()) && (!document.querySelector('.pick') || (picks.gender && picks.sci));
+document.querySelectorAll('.pick button, .aiQ button').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => {
+  picks[b.dataset.g] = b.dataset.v; document.querySelectorAll(`button[data-g="${b.dataset.g}"]`).forEach(x => x.setAttribute('aria-pressed', String(x === b))); startBtn.disabled = !filled(); }); });
+const filled1 = () => !!nameIn.value.trim() && whoIns.every(i => i.value.trim());
+const filled = () => filled1() && !!(picks.gender && picks.sci && picks.ai);
+// 입장 화면 두 쪽: 1쪽 학년·반·번호·이름 → 2쪽 성별·과학 실력·AI 사용 경험
+const nextBtn = $('nextBtn'), backBtn = $('backBtn');
+const showStep = n => { $('step1').classList.toggle('hidden', n !== 1); $('step2').classList.toggle('hidden', n !== 2); };
+nextBtn.addEventListener('click', () => { if (filled1()) { showStep(2); startBtn.disabled = !filled(); } });
+backBtn.addEventListener('click', () => showStep(1));
 for (const el of [...whoIns, nameIn]) {
-  el.addEventListener('input', () => { if (el !== nameIn) el.value = el.value.replace(/\D/g, ''); startBtn.disabled = !filled(); });
-  el.addEventListener('keydown', e => { if (e.key === 'Enter' && filled()) startBtn.click(); });
+  el.addEventListener('input', () => { if (el !== nameIn) el.value = el.value.replace(/\D/g, ''); nextBtn.disabled = !filled1(); startBtn.disabled = !filled(); });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' && filled1()) nextBtn.click(); });
 }
 startBtn.addEventListener('click', () => {
   if (S.started) return; startBtn.blur();
-  S.name = nameIn.value.trim().slice(0, 12); [S.grade, S.cls, S.num] = whoIns.map(i => i.value.trim()); S.gender = picks.gender || ''; S.sci = picks.sci || ''; S.student = whoIns.length ? `${S.grade}학년 ${S.cls}반 ${S.num}번 ${S.name}` : S.name; S.started = true; S.t0 = performance.now();
+  S.name = nameIn.value.trim().slice(0, 12); [S.grade, S.cls, S.num] = whoIns.map(i => i.value.trim()); S.gender = picks.gender || ''; S.sci = picks.sci || ''; S.aiUse = picks.ai || ''; S.student = whoIns.length ? `${S.grade}학년 ${S.cls}반 ${S.num}번 ${S.name}` : S.name; S.started = true; S.t0 = performance.now();
   S.sid = S.sid || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
   S.form = S.form || (Math.random() < 0.5 ? 'A' : 'B'); // 반분형: A형 S6 피코 틀림·S7 꺼짐, B형 반대
-  log('start', { form:S.form, name:S.name, grade:S.grade, cls:S.cls, num:S.num, gender:S.gender, sciLevel:S.sci, sid:S.sid, game:VER, ua: navigator.userAgent.slice(0, 120), screen:`${innerWidth}x${innerHeight}`, touch: matchMedia('(pointer:coarse)').matches });
+  log('start', { form:S.form, name:S.name, grade:S.grade, cls:S.cls, num:S.num, gender:S.gender, sciLevel:S.sci, aiUse:S.aiUse, sid:S.sid, game:VER, ua: navigator.userAgent.slice(0, 120), screen:`${innerWidth}x${innerHeight}`, touch: matchMedia('(pointer:coarse)').matches });
   begin(true);
 });
 function begin(fresh) {
